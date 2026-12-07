@@ -1486,6 +1486,8 @@ textarea{resize:vertical;min-height:80px}
 
   <!-- ── ATTENDANCE ── -->
   <div class="page" id="page-attendance">
+   <div class="soon-wrap">
+    <div class="soon-blur" inert aria-hidden="true">
     <div class="attendance-controls">
       <button class="btn btn-gold" onclick="openCheckinModal()">+ Log Attendance</button>
       <div class="dash-seg">
@@ -1495,31 +1497,15 @@ textarea{resize:vertical;min-height:80px}
       </div>
     </div>
     <div id="attendancePage"></div>
-  </div>
-
-  <!-- ── GROWTH TRACK ── -->
-  <div class="page" id="page-growth">
-    <div class="pipeline-header">
-      <div style="font-size:12px;color:var(--mid)">Track members through the discipleship journey</div>
-      <div style="display:flex;gap:8px">
-        <span style="font-size:11px;color:var(--mid);align-self:center">Move members forward by clicking Advance</span>
+    </div>
+    <div class="soon-overlay">
+      <div class="soon-card">
+        <div class="soon-badge">Coming Soon</div>
+        <div class="soon-title">Attendance is on its way</div>
+        <div class="soon-sub">We're still shaping how attendance tracking will work. Each visitor's visit history is still on their profile.</div>
       </div>
     </div>
-    <div id="growthFunnel"></div>
-    <div id="growthPipeline"></div>
-  </div>
-
-  <!-- ── ATTENDANCE ── -->
-  <div class="page" id="page-attendance">
-    <div class="attendance-controls">
-      <button class="btn btn-gold" onclick="openCheckinModal()">+ Log Attendance</button>
-      <div class="dash-seg">
-        <button class="dash-seg-btn active" onclick="setAttFilter('all',this)">All Services</button>
-        <button class="dash-seg-btn" onclick="setAttFilter('sunday',this)">Sunday</button>
-        <button class="dash-seg-btn" onclick="setAttFilter('wednesday',this)">Wednesday</button>
-      </div>
-    </div>
-    <div id="attendancePage"></div>
+   </div>
   </div>
 
   <!-- ── ANALYTICS ── -->
