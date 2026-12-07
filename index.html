@@ -122,6 +122,8 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .soon-card{max-width:420px;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:30px 32px;box-shadow:0 18px 50px rgba(15,23,42,.14)}
 .soon-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:6px 14px;margin-bottom:14px}
 .soon-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--deep);margin-bottom:8px}
+.my-notif-chip{font:inherit;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--deep);cursor:pointer}
+.my-notif-chip:hover{border-color:var(--gold)}
 .soon-sub{font-size:13px;line-height:1.6;color:var(--mid)}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
@@ -1563,6 +1565,7 @@ textarea{resize:vertical;min-height:80px}
       <div style="font-size:12px;color:var(--mid)">Automated alerts and reminders</div>
       <button class="btn btn-outline" onclick="markAllNudgesRead()">Mark all read</button>
     </div>
+    <div id="myNotifs"></div>
     <div class="card"><div id="nudgesPage"></div></div>
   </div>
 
@@ -1667,6 +1670,7 @@ textarea{resize:vertical;min-height:80px}
           <div class="f-group"><label>Role</label><select id="nlRole"></select></div>
           <div class="f-group"><label>Temporary password *</label>
             <div style="display:flex;gap:6px"><input id="nlPass" style="flex:1"><button type="button" class="btn btn-outline" style="padding:6px 10px;font-size:11px" onclick="document.getElementById('nlPass').value=genTempPassword()">New</button></div></div>
+          <div class="f-group" style="grid-column:1 / -1"><label>WhatsApp number <span style="text-transform:none;letter-spacing:0;font-weight:400">(optional — for evening reminders)</span></label><input id="nlPhone" type="tel" placeholder="e.g. 08031234567"></div>
         </div>
         <label class="nl-check" style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink);margin:6px 0 12px"><input type="checkbox" id="nlTeam" checked style="width:auto;height:auto"> Also add them to the follow-up team as a caller</label>
         <button class="btn btn-gold" id="nlCreateBtn" onclick="createLogin()">Create login</button>
@@ -2027,8 +2031,8 @@ textarea{resize:vertical;min-height:80px}
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
       <div>
-        <div class="modal-title">Send Monday Reminders</div>
-        <div style="font-size:12px;color:var(--mid);margin-top:4px">Notify team members about their uncontacted visitors</div>
+        <div class="modal-title">Send Reminders</div>
+        <div style="font-size:12px;color:var(--mid);margin-top:4px">Tap WhatsApp next to each caller — it opens a ready-to-send message</div>
       </div>
       <button class="modal-close" onclick="closeReminderModal()">✕</button>
     </div>
@@ -2044,6 +2048,10 @@ textarea{resize:vertical;min-height:80px}
         </div>
         <div class="f-group" style="margin-top:8px"><label style="font-size:10px">Public Key</label><input type="text" id="ejsPublicKey" placeholder="your_public_key" style="margin-top:4px;font-size:12px"></div>
         <button class="btn btn-gold" style="margin-top:10px;font-size:12px;padding:7px 16px" onclick="saveEmailJSConfig()">Save Email Config</button>
+      </div>
+      <div class="dash-seg" id="reminderModeSeg" style="margin-bottom:12px">
+        <button class="dash-seg-btn" data-mode="today" onclick="setReminderMode('today')">Today's new assignments</button>
+        <button class="dash-seg-btn" data-mode="all" onclick="setReminderMode('all')">All uncontacted</button>
       </div>
       <!-- Per-member list -->
       <div id="reminderMemberList"></div>
@@ -2339,6 +2347,7 @@ function timeAgo(date) {
 // ── FIREBASE HELPERS ──
 function fbSave(key, data) {
   if (!fbReady || !fbDb) return;
+  if (key === 'visitors' && Array.isArray(data)) noteNewAssignments(data);
   fbDb.ref('connecttrack/' + key).set(data).catch(e => console.warn('Firebase write error:', e));
   if (key === 'visitors') schedulePhoneIndexSync();
 }
@@ -2395,6 +2404,7 @@ function loadDataFromFirebase() {
     nudges      = toArr(d.nudges);
     attendance  = toArr(d.attendance);
     teamUpdateDone = !!(d.meta && d.meta.teamUpdateOct2026);
+    _assignSnap = snapAssignments(visitors);
 
     // Only the team list gets a default; visitors are never seeded with sample data
     if (!teamMembers.length) {
@@ -2424,6 +2434,7 @@ function setupRealtimeListeners() {
     const v = snap.val();
     if (v && fbReady && !fbPaused) {
       visitors = Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean);
+      _assignSnap = snapAssignments(visitors);
       refreshAll();
     }
   });
@@ -2446,6 +2457,7 @@ function setupRealtimeListeners() {
     if (v && fbReady && !fbPaused) {
       teamMembers = Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean);
       renderTeamPage();
+      setupMyNotifications();
     }
   });
   fbDb.ref('connecttrack/auditLog').on('value', snap => {
@@ -2466,6 +2478,8 @@ function init() {
   currentCampus = 'lekki'; // Fixed to Lekki campus
   initSidebar();
   refreshAll();
+  setupMyNotifications();
+  setTimeout(maybeShowWhatsNew, 1200);
 }
 
 function saveUsername() {
@@ -3407,7 +3421,7 @@ function addTeamMember(e) {
   teamMembers.unshift(m);
   const linked = linkMemberHistory(m);
   fbSave('teamMembers', teamMembers);
-  if (linked.assigned) fbSave('visitors', visitors);
+  if (linked.assigned) { suppressAssignNotify = true; fbSave('visitors', visitors); suppressAssignNotify = false; }
   if (linked.logs) fbSave('contactLogs', contactLogs);
   addAudit('U+','Team Member Added',`${m.name} (${m.role}) added to the team${linked.assigned?` — linked to ${linked.assigned} visitors from the sheets`:''}`);
   e.target.reset();
@@ -3509,6 +3523,7 @@ function applySubmission(id, s, vis, att) {
     serviceDay: service === 'special' ? '' : service, programType: service === 'special' ? 'other-program' : '',
     date: dateLong, dateRaw: iso, lastVisitDate: iso, visitCount: 1,
     assignedMemberIds: caller ? [caller.id] : [], assignedCallerName: caller ? caller.name : '',
+    assignedAt: caller ? { [caller.id]: new Date(at).toISOString() } : {},
     selfSignedIn: true, createdFromSubmission: id,
     importFlags: s.type === 'second' ? ['Signed in as a second timer, but their first visit isn’t in ConnectTrack'] : [],
   };
@@ -3570,6 +3585,10 @@ async function processSubmissions(subs) {
       : d.kind === 'return' ? `${n} signed in again (${svc}) — now a ${d.visitor.visitCount > 2 ? 'returning visitor' : 'Second Timer'}`
       : `${n} signed in twice today — kept as one visit`);
   });
+  _assignSnap = snapAssignments(visitors);
+  const byCaller = {};
+  done.forEach(d => { if (d.kind === 'new' && d.caller) (byCaller[d.caller.id] = byCaller[d.caller.id] || []).push(d.visitor); });
+  sendAssignmentNotifications(byCaller, 'self-signin');
   refreshAll();
   schedulePhoneIndexSync();
   const fresh = done.filter(d => d.kind === 'new').length, back = done.filter(d => d.kind === 'return').length;
@@ -3649,6 +3668,7 @@ async function createLogin() {
   const role = document.getElementById('nlRole').value;
   const pass = document.getElementById('nlPass').value.trim();
   const addTeam = document.getElementById('nlTeam').checked;
+  const waPhone = (document.getElementById('nlPhone') || {}).value ? document.getElementById('nlPhone').value.trim() : '';
   const out = document.getElementById('nlResult');
   const fail = msg => { out.innerHTML = `<div style="font-size:12px;color:#DC2626">${msg}</div>`; };
   if (!canManageLogins()) return fail('Only an Admin or Connect Head can create logins.');
@@ -3668,12 +3688,18 @@ async function createLogin() {
     await sec.auth().signOut();
     await fbDb.ref('connecttrack/userRoles/' + key).set({ email, name, role, active: true, createdBy: currentUser, createdAt: new Date().toISOString() });
     let teamNote = '';
-    if (addTeam && role === 'team-member' && !teamMembers.some(m => ctPersonKey(m.name) === ctPersonKey(name))) {
-      const m = { id: Date.now(), name, role: 'Connect Team \u2014 Caller', phone: '', assign: 'both', loginEmail: email };
+    const existingMember = teamMembers.find(m => ctPersonKey(m.name) === ctPersonKey(name));
+    if (existingMember) {
+      if (!existingMember.loginEmail) existingMember.loginEmail = email;
+      if (waPhone && !existingMember.phone) existingMember.phone = waPhone;
+      fbSave('teamMembers', teamMembers);
+    }
+    if (addTeam && role === 'team-member' && !existingMember) {
+      const m = { id: Date.now(), name, role: 'Connect Team \u2014 Caller', phone: waPhone, assign: 'both', loginEmail: email };
       teamMembers.push(m);
       const linked = linkMemberHistory(m);
       fbSave('teamMembers', teamMembers);
-      if (linked.assigned) fbSave('visitors', visitors);
+      if (linked.assigned) { suppressAssignNotify = true; fbSave('visitors', visitors); suppressAssignNotify = false; }
       if (linked.logs) fbSave('contactLogs', contactLogs);
       teamNote = ` and added to the team${linked.assigned?` (${linked.assigned} visitors already carry their name)`:''}`;
     }
@@ -3683,7 +3709,7 @@ async function createLogin() {
       <b>Login ready${teamNote}.</b>${existed?' This username already had an account, so its old password still applies.':''}<br>
       Username: <b>${user}</b> · Password: <b>${existed?'unchanged':pass}</b>
       <div style="margin-top:8px"><button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick='navigator.clipboard.writeText(${JSON.stringify(msg)}).then(()=>showToast("✓","Copied","Paste it into WhatsApp"))'>Copy message to send them</button></div></div>`;
-    ['nlName','nlUser'].forEach(id=>{ const el=document.getElementById(id); el.value=''; delete el.dataset.touched; });
+    ['nlName','nlUser','nlPhone'].forEach(id=>{ const el=document.getElementById(id); if (!el) return; el.value=''; delete el.dataset.touched; });
     document.getElementById('nlPass').value = genTempPassword();
     refreshLoginsList();
     renderTeamPage();
@@ -3692,6 +3718,206 @@ async function createLogin() {
        : e.code === 'PERMISSION_DENIED' || /permission/i.test(e.message) ? 'The database rules don\'t allow this yet — ask the Admin to update the Firebase rules.'
        : 'Could not create the login: ' + e.message);
   } finally { btn.disabled = false; btn.textContent = 'Create login'; }
+}
+
+
+// ── ASSIGNMENT NOTIFICATIONS (per person) ──
+// When someone is assigned a visitor, they get their own notification at connecttrack/notifications/{memberId}.
+let _assignSnap = null, suppressAssignNotify = false;
+let myNotifs = [], _myNotifRef = null, _myNotifMemberId = null, _myNotifSeen = null;
+function snapAssignments(list) {
+  const m = new Map();
+  (list || []).forEach(v => { if (v) m.set(v.id, new Set(v.assignedMemberIds || [])); });
+  return m;
+}
+function myMember() {
+  const email = String((fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '').toLowerCase();
+  const nm = (window._ctMapping || {}).name || currentUser;
+  return teamMembers.find(m => String(m.loginEmail || '').toLowerCase() === email)
+      || (nm ? teamMembers.find(m => ctPersonKey(m.name) === ctPersonKey(nm)) : null) || null;
+}
+function noteNewAssignments(list) {
+  if (!_assignSnap) { _assignSnap = snapAssignments(list); return; }
+  const now = new Date().toISOString(), added = {};
+  list.forEach(v => {
+    if (!v) return;
+    const before = _assignSnap.get(v.id) || new Set();
+    (v.assignedMemberIds || []).forEach(mid => {
+      if (before.has(mid)) return;
+      v.assignedAt = { ...(v.assignedAt || {}), [mid]: now };
+      (added[mid] = added[mid] || []).push(v);
+    });
+  });
+  _assignSnap = snapAssignments(list);
+  if (!suppressAssignNotify) sendAssignmentNotifications(added);
+}
+function sendAssignmentNotifications(added, via) {
+  if (!fbDb || !fbReady) return;
+  const me = myMember();
+  Object.keys(added).forEach(k => {
+    const mid = Number(k), vs = added[k];
+    if (!vs || !vs.length || (me && me.id === mid) || !teamMembers.some(m => m.id === mid)) return;
+    fbDb.ref('connecttrack/notifications/' + mid).push({
+      type: 'assigned', via: via || 'manual', count: vs.length,
+      visitorIds: vs.map(v => v.id),
+      names: vs.slice(0, 12).map(v => `${v.firstName || ''} ${v.lastName || ''}`.trim()),
+      by: via === 'self-signin' ? 'Visitor sign-in page' : (currentUser || 'ConnectTrack'),
+      at: new Date().toISOString(), read: false,
+    }).catch(e => console.warn('Notification not sent:', e && e.message));
+  });
+}
+function setupMyNotifications() {
+  if (!fbDb || !fbReady) return;
+  const me = myMember();
+  if (!me || me.id === _myNotifMemberId) return;
+  if (_myNotifRef) _myNotifRef.off();
+  _myNotifMemberId = me.id;
+  _myNotifRef = fbDb.ref('connecttrack/notifications/' + me.id).limitToLast(50);
+  _myNotifRef.on('value', snap => {
+    const val = snap.val() || {};
+    myNotifs = Object.keys(val).map(k => ({ key: k, ...val[k] })).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    const unread = myNotifs.filter(n => !n.read);
+    if (_myNotifSeen === null) {                       // first load after sign-in
+      _myNotifSeen = new Set(myNotifs.map(n => n.key));
+      if (unread.length) setTimeout(() => showAssignedPopup(unread), 900);
+    } else {
+      const fresh = myNotifs.filter(n => !_myNotifSeen.has(n.key) && !n.read);
+      fresh.forEach(n => _myNotifSeen.add(n.key));
+      if (fresh.length) {
+        const c = fresh.reduce((s, n) => s + (n.count || 1), 0);
+        showToast('+', `${c} new visitor${c > 1 ? 's' : ''} assigned to you`, 'Open the bell to see who');
+      }
+    }
+    updateBellDots();
+    if (document.getElementById('page-nudges')?.classList.contains('active')) renderMyNotifs();
+  }, err => console.warn('Notifications not readable:', err && err.message));
+}
+function updateBellDots() {
+  const unread = nudges.filter(n => !n.read).length + myNotifs.filter(n => !n.read).length;
+  ['nudgeDot', 'nudgeNavDot'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = unread ? 'block' : 'none'; });
+}
+function markMyNotifsRead() {
+  if (!_myNotifMemberId || !fbDb) return;
+  const upd = {};
+  myNotifs.filter(n => !n.read).forEach(n => { upd[n.key + '/read'] = true; n.read = true; });
+  if (Object.keys(upd).length) fbDb.ref('connecttrack/notifications/' + _myNotifMemberId).update(upd).catch(() => {});
+}
+function timeAgo(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+function renderMyNotifs() {
+  const el = document.getElementById('myNotifs');
+  if (!el) return;
+  if (!myMember()) { el.innerHTML = ''; return; }
+  const rows = myNotifs.slice(0, 20);
+  el.innerHTML = `<div class="card" style="margin-bottom:16px">
+    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700;font-size:13px;color:var(--deep)">For you</div>
+      <div style="font-size:11px;color:var(--mid)">Visitors assigned to you</div>
+    </div>
+    ${rows.length ? rows.map(n => {
+      const ids = n.visitorIds || [];
+      const chips = (n.names || []).map((nm, i) => ids[i] ? `<button class="my-notif-chip" onclick="openVisitorModal(${ids[i]})">${nm || 'Visitor'}</button>` : '').join('');
+      const more = (n.count || 0) > (n.names || []).length ? `<span style="font-size:11px;color:var(--mid)">+${n.count - n.names.length} more</span>` : '';
+      return `<div class="nudge-row${n.read ? '' : ' unread'}">
+        <div class="nudge-icon" style="background:#EEF2FF;font-size:12px;font-weight:700;color:#4338CA">+</div>
+        <div class="nudge-body">
+          <div class="nudge-title">${n.count} new visitor${n.count > 1 ? 's' : ''} assigned to you</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${chips}${more}</div>
+          <div class="nudge-time">${timeAgo(n.at)} · by ${n.by || 'ConnectTrack'}</div>
+        </div></div>`;
+    }).join('') : '<div style="padding:18px;font-size:12px;color:var(--mid)">Nothing assigned to you yet. New assignments will show up here.</div>'}
+  </div>`;
+}
+function showAssignedPopup(unread) {
+  const total = unread.reduce((s, n) => s + (n.count || 1), 0);
+  const names = [...new Set(unread.flatMap(n => n.names || []))].slice(0, 8);
+  showInfoModal({
+    badge: 'New for you',
+    title: `You have ${total} new visitor${total > 1 ? 's' : ''} assigned`,
+    body: `<div style="font-size:13px;color:var(--mid);margin-bottom:10px">Since you last checked:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${names.map(n => `<span class="my-notif-chip" style="cursor:default">${n}</span>`).join('')}${total > names.length ? `<span style="font-size:12px;color:var(--mid)">and ${total - names.length} more</span>` : ''}</div>
+      <div style="font-size:12px;color:var(--mid);margin-top:12px">Please reach out within 48 hours and log each call or text in ConnectTrack.</div>`,
+    primary: { label: 'See my visitors', action: () => showPage('nudges', document.getElementById('nudgeNavBtn')) },
+    secondary: { label: 'Later' },
+  });
+}
+// Small reusable pop-up
+function showInfoModal({ badge, title, body, primary, secondary, onClose }) {
+  let ov = document.getElementById('ctInfoModal');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'ctInfoModal'; ov.className = 'modal-overlay'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="modal" style="max-width:520px">
+    <div class="modal-header"><div>
+      ${badge ? `<div class="soon-badge" style="margin-bottom:8px">${badge}</div>` : ''}
+      <div class="modal-title">${title}</div></div>
+      <button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body">${body}</div>
+    <div class="modal-footer">
+      ${secondary ? `<button class="btn btn-outline" data-close>${secondary.label}</button>` : ''}
+      ${primary ? `<button class="btn btn-gold" data-primary>${primary.label}</button>` : ''}
+    </div></div>`;
+  const close = () => { ov.classList.remove('open'); if (onClose) onClose(); };
+  ov.querySelectorAll('[data-close]').forEach(b => b.onclick = close);
+  ov.onclick = e => { if (e.target === ov) close(); };
+  const pb = ov.querySelector('[data-primary]');
+  if (pb) pb.onclick = () => { close(); primary.action && primary.action(); };
+  ov.classList.add('open');
+}
+
+// ── WHATSAPP REMINDERS: today's new assignments ──
+let reminderMode = 'today';
+function setReminderMode(mode) { reminderMode = mode; renderReminderList(); }
+function waNumber(phone) {
+  let d = String(phone || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length === 11 && d.startsWith('0')) d = '234' + d.slice(1);       // 0803… → 234803…
+  else if (d.length === 10 && /^[789]/.test(d)) d = '234' + d;              // 803… → 234803…
+  return d.length >= 11 ? d : '';
+}
+const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+function buildTodayReminderData() {
+  const today = lagosToday();
+  const contactedIds = new Set(contactLogs.map(l => l.visitorId));
+  return teamMembers.map(m => {
+    const list = visitors.filter(v => (v.assignedMemberIds || []).includes(m.id) && v.assignedAt && v.assignedAt[m.id] &&
+      new Date(v.assignedAt[m.id]).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) === today && !contactedIds.has(v.id));
+    return { m, assigned: list.length, uncontacted: list };
+  }).filter(r => r.uncontacted.length);
+}
+function buildTodayMessage(m, list) {
+  const lines = list.map((v, i) => `${i + 1}. ${v.firstName} ${v.lastName} (${v.visitType === 'second' ? 'Second Timer' : 'First Timer'}) — ${v.phone}`).join('\n');
+  return `Good evening ${m.name.split(' ')[0]}! 🙏\n\nYou've been assigned *${list.length} new visitor${list.length > 1 ? 's' : ''}* on ConnectTrack today:\n\n${lines}\n\nPlease reach out within 48 hours and log each call or text in ConnectTrack:\n${location.origin}\n\nThank you for serving! — Petra Connect Team`;
+}
+
+// ── WHAT'S NEW (Connect Head + Admin, once per release) ──
+const WHATS_NEW_VERSION = '2026-12-notifications';
+function maybeShowWhatsNew() {
+  if (!fbDb || !fbReady || !fbAuth || !fbAuth.currentUser) return;
+  if (!['connect-head', 'admin'].includes(currentRole)) return;
+  const ref = fbDb.ref('connecttrack/seenWhatsNew/' + ctEmailKey(fbAuth.currentUser.email));
+  ref.once('value').then(snap => {
+    if (snap.val() === WHATS_NEW_VERSION) return;
+    const markSeen = () => ref.set(WHATS_NEW_VERSION).catch(() => {});
+    const item = (t, d) => `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F5EFE5">
+      <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0"></div>
+      <div><div style="font-weight:700;font-size:13px;color:var(--deep)">${t}</div><div style="font-size:12px;color:var(--mid);line-height:1.55;margin-top:2px">${d}</div></div></div>`;
+    showInfoModal({
+      badge: "What's new",
+      title: 'New tools for the connect team',
+      body: item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>. Keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller: WhatsApp opens with their list of new visitors ready to send. Each caller needs a WhatsApp number on their profile (their card → Edit).')
+          + item('Assignment notifications', 'Callers now get a notification in ConnectTrack the moment a visitor is assigned to them, under the bell icon, plus a pop-up when they next sign in.')
+          + item('Create logins yourself', 'Go to <b>Team Members → Manage Logins</b> to give new team members a username and password, and to switch off old ones.')
+          + item('Visitor sign-in page', 'First and second timers who scan the new QR codes appear in ConnectTrack automatically and are assigned to a caller.')
+          + item('Coming soon', 'Attendance and Advanced Search are switched off while we finish them.'),
+      primary: { label: 'Open Send Reminders', action: () => { showPage('team', [...document.querySelectorAll('.nav-item')].find(n => n.textContent.includes('Team'))); setTimeout(openReminderModal, 300); } },
+      secondary: { label: 'Got it' },
+      onClose: markSeen,
+    });
+  }).catch(() => {});
 }
 
 // ── TEAM HISTORY HELPERS ──
@@ -3768,7 +3994,7 @@ function applyTeamUpdate() {
     linked += linkMemberHistory(m).assigned;
   });
   fbSave('teamMembers', teamMembers);
-  fbSave('visitors', visitors);
+  suppressAssignNotify = true; fbSave('visitors', visitors); suppressAssignNotify = false;
   fbSave('contactLogs', contactLogs);
   if (fbDb && fbReady) fbDb.ref('connecttrack/meta/teamUpdateOct2026').set(new Date().toISOString());
   teamUpdateDone = true;
@@ -4754,6 +4980,7 @@ function confirmCleanImport() {
   if (plan.assimChanged) upd.assimilation = plan.assimilation;
   fbDb.ref('connecttrack').update(upd).then(() => {
     visitors = plan.visitors; contactLogs = plan.contactLogs; attendance = plan.attendance; tasks = plan.tasks;
+    _assignSnap = snapAssignments(visitors);
     fbPaused = false;
     const s = plan.stats;
     addAudit('↑↑','Cleaned Data Import',`${s.updated} updated, ${s.added} new, ${s.dupFolded} duplicates merged, ${s.retired} sample records retired, ${s.visitsAdded} visits and ${s.notesAdded} call notes added`);
@@ -5431,16 +5658,17 @@ function checkNudges() {
   nudges = generated.sort((a,b)=>new Date(b.time)-new Date(a.time));
 
   fbSave('nudges', nudges);
-  const unread = nudges.filter(n=>!n.read).length;
-  ['nudgeDot','nudgeNavDot'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display=unread?'block':'none'; });
+  updateBellDots();
 }
 function markAllNudgesRead() {
   nudges.forEach(n=>n.read=true);
   fbSave('nudges', nudges);
-  ['nudgeDot','nudgeNavDot'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  markMyNotifsRead();
+  updateBellDots();
   renderNudgesPage();
 }
 function renderNudgesPage() {
+  renderMyNotifs();
   const el = document.getElementById('nudgesPage');
   if (!el) return;
   if (!nudges.length) { el.innerHTML='<div class="empty-state" style="padding:48px"><div class="es-text">No nudges yet — they appear automatically based on your data</div></div>'; return; }
@@ -5773,6 +6001,7 @@ function openReminderModal() {
   const configured = sid && tid && pk;
   document.getElementById('emailjsSetupNotice').style.display = configured ? 'none' : 'block';
   if (configured && typeof emailjs !== 'undefined') emailjs.init(pk);
+  reminderMode = 'today';
   renderReminderList();
   document.getElementById('reminderModalOverlay').classList.add('open');
 }
@@ -5784,25 +6013,28 @@ function closeReminderModal(e) {
 
 function renderReminderList() {
   const el = document.getElementById('reminderMemberList');
-  const data = buildReminderData();
+  const data = reminderMode === 'today' ? buildTodayReminderData() : buildReminderData();
+  document.querySelectorAll('#reminderModeSeg .dash-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === reminderMode));
   const emailConfigured = !!(localStorage.getItem('ct_ejs_service') && localStorage.getItem('ct_ejs_pubkey'));
 
   if (!data.length) {
-    el.innerHTML = '<div style="text-align:center;padding:24px;font-size:13px;color:var(--success);font-weight:600">All visitors have been contacted! No reminders needed.</div>';
+    el.innerHTML = reminderMode === 'today'
+      ? '<div style="text-align:center;padding:24px;font-size:13px;color:var(--mid)">No new assignments today yet.</div>'
+      : '<div style="text-align:center;padding:24px;font-size:13px;color:var(--success);font-weight:600">All visitors have been contacted! No reminders needed.</div>';
     return;
   }
 
   el.innerHTML = data.map(({m, assigned, uncontacted}) => {
     const col = avColor(m.name);
     const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-    const phone = m.phone ? m.phone.replace(/[^\d+]/g,'') : '';
-    const waMsg = encodeURIComponent(buildWhatsAppMessage(m, uncontacted));
-    const waUrl = phone ? `https://wa.me/${phone.replace('+','')}?text=${waMsg}` : '';
+    const phone = waNumber(m.phone);
+    const waMsg = encodeURIComponent(reminderMode === 'today' ? buildTodayMessage(m, uncontacted) : buildWhatsAppMessage(m, uncontacted));
+    const waUrl = phone ? `https://wa.me/${phone}?text=${waMsg}` : '';
     return `<div class="reminder-member-row">
       <div class="reminder-member-av" style="background:${col}22;color:${col}">${ini}</div>
       <div class="reminder-member-info">
         <div class="reminder-member-name">${m.name}</div>
-        <div class="reminder-member-count">${uncontacted.length} uncontacted of ${assigned} assigned visitors</div>
+        <div class="reminder-member-count">${reminderMode === 'today' ? `${uncontacted.length} new today` : `${uncontacted.length} uncontacted of ${assigned} assigned visitors`}</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0">
         ${waUrl
@@ -5810,7 +6042,7 @@ function renderReminderList() {
               <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.124.558 4.118 1.531 5.846L0 24l6.335-1.508A11.943 11.943 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.847 0-3.587-.5-5.088-1.375l-.365-.217-3.763.896.945-3.653-.236-.374A9.96 9.96 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
               WA
             </a>`
-          : `<span style="font-size:10px;color:var(--mid);font-style:italic">No phone</span>`}
+          : `<span style="font-size:10px;color:var(--mid);font-style:italic" title="Add their WhatsApp number: Team Members → their card → Edit">No phone — add on their profile</span>`}
         <button class="reminder-email-btn" ${!emailConfigured?'disabled title="Configure EmailJS above first"':''} onclick="sendOneEmail(${m.id})">
           <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 4l6 4 6-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
           Email
@@ -5844,12 +6076,12 @@ async function sendOneEmail(memberId) {
 }
 
 function sendAllWhatsApp() {
-  const data = buildReminderData();
+  const data = reminderMode === 'today' ? buildTodayReminderData() : buildReminderData();
   let opened = 0;
   data.forEach(({m, uncontacted}) => {
-    const phone = m.phone ? m.phone.replace(/[^\d+]/g,'').replace('+','') : '';
+    const phone = waNumber(m.phone);
     if (!phone) return;
-    const waMsg = encodeURIComponent(buildWhatsAppMessage(m, uncontacted));
+    const waMsg = encodeURIComponent(reminderMode === 'today' ? buildTodayMessage(m, uncontacted) : buildWhatsAppMessage(m, uncontacted));
     window.open(`https://wa.me/${phone}?text=${waMsg}`, '_blank');
     opened++;
   });
