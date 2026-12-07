@@ -3737,18 +3737,44 @@ async function resetPassword(key, name, email) {
     resultEl.innerHTML = `<div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;padding:12px;font-size:12px;color:#DC2626">${msg}</div>`;
   };
   try {
-    // Fetch stored temp password
+    // Use secondary app: delete the Firebase Auth account then recreate with new password.
+    // All database data (profile, visitors, logs) is untouched — only the Auth credential changes.
+    const sec = firebase.apps.find(a => a.name === 'ct-account-maker') || firebase.initializeApp(firebaseConfig, 'ct-account-maker');
+
+    // Step 1: Try to sign in with stored temp password to get a user object for deletion
     const snap = await fbDb.ref('connecttrack/userRoles/' + key + '/tempPassword').once('value');
     const oldPass = snap.val();
-    if (!oldPass) {
-      return fail(`No stored credentials for ${name}. Switch off their login and create a new one with a different username (e.g. <b>${user}2</b>).`);
+    let deleted = false;
+    if (oldPass) {
+      try {
+        await sec.auth().signInWithEmailAndPassword(email, oldPass);
+        await sec.auth().currentUser.delete();
+        await sec.auth().signOut();
+        deleted = true;
+      } catch(e) { /* stored password stale or account not found — fall through to recreate */ }
     }
-    // Sign in as that user via secondary app
-    const sec = firebase.apps.find(a => a.name === 'ct-account-maker') || firebase.initializeApp(firebaseConfig, 'ct-account-maker');
-    await sec.auth().signInWithEmailAndPassword(email, oldPass);
-    await sec.auth().currentUser.updatePassword(newPass);
-    await sec.auth().signOut();
-    // Store new temp password
+
+    // Step 2: If deletion didn't work (no stored pass or stale), just try to create directly.
+    // If the account still exists in Firebase Auth, createUser will throw email-already-in-use —
+    // in that case we surface a helpful message.
+    if (!deleted) {
+      // Try creating — will succeed if the old account is gone, fail if it still exists
+      try {
+        await sec.auth().createUserWithEmailAndPassword(email, newPass);
+        await sec.auth().signOut();
+      } catch(e) {
+        if (e.code === 'auth/email-already-in-use') {
+          return fail(`ConnectTrack can't reset ${name}'s password automatically because they changed it and no stored credentials remain. Ask them to use the "Forgot password?" option on the login screen, or switch off their login and create a new one with a fresh username — their profile and all their data will stay exactly as is.`);
+        }
+        throw e;
+      }
+    } else {
+      // Recreate with new password after successful deletion
+      await sec.auth().createUserWithEmailAndPassword(email, newPass);
+      await sec.auth().signOut();
+    }
+
+    // Step 3: Update stored temp password in DB
     await fbDb.ref('connecttrack/userRoles/' + key).update({ tempPassword: newPass, passwordResetBy: currentUser, passwordResetAt: new Date().toISOString() });
     addAudit('🔑', 'Password Reset', `${name} (${user})`);
     const msg = `Hi ${name.split(' ')[0]}, your ConnectTrack password has been reset.\nLink: ${location.origin}\nUsername: ${user}\nNew password: ${newPass}`;
@@ -3757,11 +3783,7 @@ async function resetPassword(key, name, email) {
       Username: <b>${user}</b> · New password: <b>${newPass}</b>
       <div style="margin-top:8px"><button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick='navigator.clipboard.writeText(${JSON.stringify(msg)}).then(()=>showToast("✓","Copied","Paste it into WhatsApp"))'>Copy message to send them</button></div></div>`;
   } catch(e) {
-    if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') {
-      fail(`${name} has changed their password, so ConnectTrack can't reset it automatically. Switch off their login and create a new one (e.g. <b>${user}2</b>).`);
-    } else {
-      fail(`Could not reset password: ${e.message}`);
-    }
+    fail(`Could not reset password: ${e.message}`);
   }
 }
 async function createLogin() {
