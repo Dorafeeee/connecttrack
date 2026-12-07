@@ -1736,7 +1736,7 @@ textarea{resize:vertical;min-height:80px}
       </div>
       <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">All logins</div>
       <div id="loginsList"></div>
-      <div style="font-size:11px;color:var(--mid);margin-top:12px;line-height:1.6">Forgotten password? Switch that login off and create a new one (for example <b>tolu2</b>). Passwords can't be reset from inside the app.</div>
+      <div id="resetPassResult" style="margin-top:12px"></div>
     </div>
     <div class="modal-footer"><button class="btn btn-outline" onclick="closeLoginsModal()">Close</button></div>
   </div>
@@ -3713,6 +3713,7 @@ function refreshLoginsList() {
           <div style="font-size:11px;color:var(--mid)">Username: <b>${user}</b> · ${ROLE_LABELS[r.role]||r.role}${r.createdBy?' · added by '+r.createdBy:''}</div>
         </div>
         <span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;${on?'background:#DCFCE7;color:#166534':'background:#F3F4F6;color:#6B7280'}">${on?'Active':'Switched off'}</span>
+        ${canToggle&&on?`<button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="resetPassword('${k}','${(r.name||user).replace(/'/g,"\\'")}','${r.email}')">Reset password</button>`:''}
         ${canToggle?`<button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="setLoginActive('${k}',${!on})">${on?'Switch off':'Switch on'}</button>`:'<span style="width:84px"></span>'}
       </div>`;
     }).join('') + '</div>';
@@ -3726,6 +3727,42 @@ function setLoginActive(key, active) {
   fbDb.ref('connecttrack/userRoles/' + key).set({ ...rec, active, updatedBy: currentUser, updatedAt: new Date().toISOString() })
     .then(() => { addAudit(active?'+':'×', active?'Login Switched On':'Login Switched Off', `${rec.name} (${String(rec.email).replace('@petra.ct','')})`); refreshLoginsList(); })
     .catch(err => showToast('!','Could not update login', err.message));
+}
+async function resetPassword(key, name, email) {
+  const resultEl = document.getElementById('resetPassResult');
+  resultEl.innerHTML = `<div style="font-size:12px;color:var(--mid)">Resetting password for ${name}…</div>`;
+  const newPass = genTempPassword();
+  const user = email.replace('@petra.ct','');
+  const fail = msg => {
+    resultEl.innerHTML = `<div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;padding:12px;font-size:12px;color:#DC2626">${msg}</div>`;
+  };
+  try {
+    // Fetch stored temp password
+    const snap = await fbDb.ref('connecttrack/userRoles/' + key + '/tempPassword').once('value');
+    const oldPass = snap.val();
+    if (!oldPass) {
+      return fail(`No stored credentials for ${name}. Switch off their login and create a new one with a different username (e.g. <b>${user}2</b>).`);
+    }
+    // Sign in as that user via secondary app
+    const sec = firebase.apps.find(a => a.name === 'ct-account-maker') || firebase.initializeApp(firebaseConfig, 'ct-account-maker');
+    await sec.auth().signInWithEmailAndPassword(email, oldPass);
+    await sec.auth().currentUser.updatePassword(newPass);
+    await sec.auth().signOut();
+    // Store new temp password
+    await fbDb.ref('connecttrack/userRoles/' + key).update({ tempPassword: newPass, passwordResetBy: currentUser, passwordResetAt: new Date().toISOString() });
+    addAudit('🔑', 'Password Reset', `${name} (${user})`);
+    const msg = `Hi ${name.split(' ')[0]}, your ConnectTrack password has been reset.\nLink: ${location.origin}\nUsername: ${user}\nNew password: ${newPass}`;
+    resultEl.innerHTML = `<div style="border:1px solid #BBF7D0;background:#F0FDF4;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;color:#166534">
+      <b>Password reset for ${name}.</b><br>
+      Username: <b>${user}</b> · New password: <b>${newPass}</b>
+      <div style="margin-top:8px"><button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick='navigator.clipboard.writeText(${JSON.stringify(msg)}).then(()=>showToast("✓","Copied","Paste it into WhatsApp"))'>Copy message to send them</button></div></div>`;
+  } catch(e) {
+    if (e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential' || e.code === 'auth/invalid-login-credentials') {
+      fail(`${name} has changed their password, so ConnectTrack can't reset it automatically. Switch off their login and create a new one (e.g. <b>${user}2</b>).`);
+    } else {
+      fail(`Could not reset password: ${e.message}`);
+    }
+  }
 }
 async function createLogin() {
   const name = document.getElementById('nlName').value.trim();
@@ -3751,7 +3788,7 @@ async function createLogin() {
     try { await sec.auth().createUserWithEmailAndPassword(email, pass); }
     catch (e) { if (e.code === 'auth/email-already-in-use') existed = true; else throw e; }
     await sec.auth().signOut();
-    await fbDb.ref('connecttrack/userRoles/' + key).set({ email, name, role, active: true, createdBy: currentUser, createdAt: new Date().toISOString() });
+    await fbDb.ref('connecttrack/userRoles/' + key).set({ email, name, role, active: true, tempPassword: existed ? null : pass, createdBy: currentUser, createdAt: new Date().toISOString() });
     let teamNote = '';
     const existingMember = teamMembers.find(m => ctPersonKey(m.name) === ctPersonKey(name));
     if (existingMember) {
