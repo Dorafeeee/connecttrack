@@ -122,6 +122,19 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .soon-card{max-width:420px;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:30px 32px;box-shadow:0 18px 50px rgba(15,23,42,.14)}
 .soon-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:6px 14px;margin-bottom:14px}
 .soon-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--deep);margin-bottom:8px}
+.nz-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.nz-tab{font:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--deep);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.nz-tab .nz-n{font-size:11px;font-weight:700;min-width:20px;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mid);text-align:center}
+.nz-tab.active{background:var(--deep);color:#fff;border-color:var(--deep)}
+.nz-tab.active .nz-n{background:rgba(255,255,255,.18);color:#fff}
+.nz-sec-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nz-sec-title{font-weight:700;font-size:13px;color:var(--deep)}
+.nz-sec-sub{font-size:11px;color:var(--mid);margin-top:2px}
+.nz-link{font:inherit;background:none;border:none;color:var(--gold);font-weight:700;font-size:12px;cursor:pointer;padding:0}
+.nz-name{font:inherit;background:none;border:none;padding:0;font-weight:700;font-size:13px;color:var(--deep);cursor:pointer;text-align:left}
+.nz-name:hover{text-decoration:underline}
+.nz-tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.nz-empty{padding:18px;font-size:12px;color:var(--mid)}
 .my-notif-chip{font:inherit;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--soft);color:var(--deep);cursor:pointer}
 .my-notif-chip:hover{border-color:var(--gold)}
 .soon-sub{font-size:13px;line-height:1.6;color:var(--mid)}
@@ -1561,12 +1574,12 @@ textarea{resize:vertical;min-height:80px}
 
   <!-- ── NUDGES / NOTIFICATIONS ── -->
   <div class="page" id="page-nudges">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
-      <div style="font-size:12px;color:var(--mid)">Automated alerts and reminders</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap">
+      <div style="font-size:12px;color:var(--mid)">Pick a category to see who needs attention</div>
       <button class="btn btn-outline" onclick="markAllNudgesRead()">Mark all read</button>
     </div>
-    <div id="myNotifs"></div>
-    <div class="card"><div id="nudgesPage"></div></div>
+    <div class="nz-tabs" id="nudgeTabs"></div>
+    <div id="nudgesPage"></div>
   </div>
 
   <!-- ── ADVANCED SEARCH ── -->
@@ -2806,8 +2819,8 @@ function renderDashboard() {
     const pmCount = visitors.filter(v=>{ const d=v.dateRaw?new Date(v.dateRaw):parseDateStr(v.date); return d&&d>=prevMonth&&d<thisMonth; }).length;
     const growPct = pmCount>0 ? Math.round((tmCount-pmCount)/pmCount*100) : 0;
     const sixMs = 6*30*24*60*60*1000;
-    const secondPhones = new Set(second.map(v=>v.phone.replace(/\s/g,'')));
-    const atRiskCount = first.filter(v=>{ if(contactedIds.has(v.id)) return false; const d=v.dateRaw?new Date(v.dateRaw):parseDateStr(v.date); return d&&(now-d)>=sixMs&&!secondPhones.has(v.phone.replace(/\s/g,'')); }).length;
+    const secondPhones = new Set(second.map(v=>String(v.phone||"").replace(/\s/g,'')));
+    const atRiskCount = first.filter(v=>{ if(contactedIds.has(v.id)) return false; const d=v.dateRaw?new Date(v.dateRaw):parseDateStr(v.date); return d&&(now-d)>=sixMs&&!secondPhones.has(String(v.phone||"").replace(/\s/g,'')); }).length;
     const sunFirst  = data.filter(v=>v.visitType==='first'  && v.serviceDay==='sunday').length;
     const wedFirst  = data.filter(v=>v.visitType==='first'  && v.serviceDay==='wednesday').length;
     const sunSecond = data.filter(v=>v.visitType==='second' && v.serviceDay==='sunday').length;
@@ -3809,30 +3822,7 @@ function timeAgo(iso) {
   if (s < 86400) return Math.floor(s / 3600) + ' h ago';
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
-function renderMyNotifs() {
-  const el = document.getElementById('myNotifs');
-  if (!el) return;
-  if (!myMember()) { el.innerHTML = ''; return; }
-  const rows = myNotifs.slice(0, 20);
-  el.innerHTML = `<div class="card" style="margin-bottom:16px">
-    <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
-      <div style="font-weight:700;font-size:13px;color:var(--deep)">For you</div>
-      <div style="font-size:11px;color:var(--mid)">Visitors assigned to you</div>
-    </div>
-    ${rows.length ? rows.map(n => {
-      const ids = n.visitorIds || [];
-      const chips = (n.names || []).map((nm, i) => ids[i] ? `<button class="my-notif-chip" onclick="openVisitorModal(${ids[i]})">${nm || 'Visitor'}</button>` : '').join('');
-      const more = (n.count || 0) > (n.names || []).length ? `<span style="font-size:11px;color:var(--mid)">+${n.count - n.names.length} more</span>` : '';
-      return `<div class="nudge-row${n.read ? '' : ' unread'}">
-        <div class="nudge-icon" style="background:#EEF2FF;font-size:12px;font-weight:700;color:#4338CA">+</div>
-        <div class="nudge-body">
-          <div class="nudge-title">${n.count} new visitor${n.count > 1 ? 's' : ''} assigned to you</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${chips}${more}</div>
-          <div class="nudge-time">${timeAgo(n.at)} · by ${n.by || 'ConnectTrack'}</div>
-        </div></div>`;
-    }).join('') : '<div style="padding:18px;font-size:12px;color:var(--mid)">Nothing assigned to you yet. New assignments will show up here.</div>'}
-  </div>`;
-}
+function renderMyNotifs() { if (document.getElementById('page-nudges')?.classList.contains('active')) renderNudgesPage(); }
 function showAssignedPopup(unread) {
   const total = unread.reduce((s, n) => s + (n.count || 1), 0);
   const names = [...new Set(unread.flatMap(n => n.names || []))].slice(0, 8);
@@ -3894,7 +3884,7 @@ function buildTodayMessage(m, list) {
 }
 
 // ── WHAT'S NEW (Connect Head + Admin, once per release) ──
-const WHATS_NEW_VERSION = '2026-12-notifications';
+const WHATS_NEW_VERSION = '2026-12-data-update';
 function maybeShowWhatsNew() {
   if (!fbDb || !fbReady || !fbAuth || !fbAuth.currentUser) return;
   if (!['connect-head', 'admin'].includes(currentRole)) return;
@@ -3907,8 +3897,10 @@ function maybeShowWhatsNew() {
       <div><div style="font-weight:700;font-size:13px;color:var(--deep)">${t}</div><div style="font-size:12px;color:var(--mid);line-height:1.55;margin-top:2px">${d}</div></div></div>`;
     showInfoModal({
       badge: "What's new",
-      title: 'New tools for the connect team',
-      body: item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>. Keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller: WhatsApp opens with their list of new visitors ready to send. Each caller needs a WhatsApp number on their profile (their card → Edit).')
+      title: 'What’s new in ConnectTrack',
+      body: item('Visitor records are up to date', 'All first and second timers from the Google Form sheet, up to the <b>Wednesday, December 2</b> service, are now in ConnectTrack: 41 new visitors plus extra visits and call notes for people already here. Nothing the team had entered was changed.')
+          + item('Tidier Nudges page', 'The bell now opens a sorted page: <b>Not contacted yet</b>, <b>Assigned to me</b>, <b>Birthdays</b> and more. Tap a category to see just that list, and tap a name to open the visitor.')
+          + item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>. Keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller: WhatsApp opens with their list of new visitors ready to send. Each caller needs a WhatsApp number on their profile (their card → Edit).')
           + item('Assignment notifications', 'Callers now get a notification in ConnectTrack the moment a visitor is assigned to them, under the bell icon, plus a pop-up when they next sign in.')
           + item('Create logins yourself', 'Go to <b>Team Members → Manage Logins</b> to give new team members a username and password, and to switch off old ones.')
           + item('Visitor sign-in page', 'First and second timers who scan the new QR codes appear in ConnectTrack automatically and are assigned to a caller.')
@@ -5667,23 +5659,113 @@ function markAllNudgesRead() {
   updateBellDots();
   renderNudgesPage();
 }
-function renderNudgesPage() {
-  renderMyNotifs();
-  const el = document.getElementById('nudgesPage');
-  if (!el) return;
-  if (!nudges.length) { el.innerHTML='<div class="empty-state" style="padding:48px"><div class="es-text">No nudges yet — they appear automatically based on your data</div></div>'; return; }
-  const bgMap = {overdue:'#FEF2F2',uncontacted:'#FFF7ED',atrisk:'#FEF2F2',birthday:'#FFF9F0'};
-  el.innerHTML = nudges.map(n=>`
-    <div class="nudge-row${n.read?'':' unread'}">
-      <div class="nudge-icon" style="background:${bgMap[n.type]||'var(--soft)'};font-size:12px;font-weight:700;color:var(--mid)">${n.icon}</div>
-      <div class="nudge-body">
-        <div class="nudge-title">${n.title}</div>
-        <div class="nudge-detail">${n.detail}</div>
-        <div class="nudge-time">${n.time?'Generated '+new Date(n.time).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):''}</div>
-      </div>
-    </div>`).join('');
+let nudgeTab = 'all';
+function nzDay(x) { return String(x || '').slice(0, 10); }
+function nzCallers(v) {
+  const names = (v.assignedMemberIds || []).map(id => (teamMembers.find(m => m.id === id) || {}).name).filter(Boolean);
+  return names.length ? names.join(', ') : (v.assignedCallerName ? v.assignedCallerName + ' (former)' : 'Not assigned');
 }
-
+function nzVisitLabel(v) {
+  return (v.visitCount || 1) >= 3 ? ['Returning', '#ECFDF5', '#047857'] : v.visitType === 'second' ? ['Second timer', '#F5F3FF', '#6D28D9'] : ['First timer', '#FFF7ED', '#C2410C'];
+}
+function buildNudgeGroups() {
+  const now = new Date(), today = now.toISOString().slice(0, 10);
+  const me = myMember();
+  const mineOnly = currentRole === 'team-member' && me;
+  const isMine = v => !mineOnly || (v.assignedMemberIds || []).includes(me.id);
+  const vs = campusVisitors();
+  // Not contacted yet: visited in the last 14 days, no call/text logged since that visit
+  const lastLog = {};
+  contactLogs.forEach(l => { const d = nzDay(l.date); if (d && (!lastLog[l.visitorId] || d > lastLog[l.visitorId])) lastLog[l.visitorId] = d; });
+  const uncontacted = vs.filter(isMine).map(v => {
+    const last = nzDay(v.lastVisitDate || v.dateRaw);
+    if (!last) return null;
+    const days = Math.floor((new Date(today) - new Date(last)) / 86400000);
+    if (days < 0 || days > 14) return null;
+    if (lastLog[v.id] && lastLog[v.id] >= last) return null;
+    return { v, days, last };
+  }).filter(Boolean).sort((a, b) => b.days - a.days);
+  // Birthdays in the next 7 days
+  const birthdays = vs.map(v => {
+    const p = v.dob && parseDOBMonth(v.dob); if (!p) return null;
+    const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let d = new Date(now.getFullYear(), p.month, p.day);
+    if (d < t0) d = new Date(now.getFullYear() + 1, p.month, p.day);
+    const days = Math.round((d - t0) / 86400000);
+    return days <= 7 ? { v, days, d } : null;
+  }).filter(Boolean).sort((a, b) => a.days - b.days);
+  // Overdue follow-ups
+  const overdue = tasks.filter(t => !t.done && t.due && t.due <= today && (!mineOnly || t.memberId === me.id))
+    .map(t => ({ t, v: visitors.find(x => x.id === t.visitorId) })).sort((a, b) => String(a.t.due).localeCompare(b.t.due));
+  const reminders = nudges.filter(n => n.type === 'reminder');
+  const groups = [
+    { key: 'uncontacted', label: 'Not contacted yet', n: uncontacted.length, items: uncontacted },
+    { key: 'assigned', label: 'Assigned to me', n: myNotifs.filter(x => !x.read).length || myNotifs.length, items: myNotifs, hide: !me },
+    { key: 'birthdays', label: 'Birthdays', n: birthdays.length, items: birthdays },
+    { key: 'overdue', label: 'Overdue follow-ups', n: overdue.length, items: overdue, hide: !overdue.length },
+    { key: 'reminders', label: 'Reminders', n: reminders.length, items: reminders, hide: !reminders.length },
+  ].filter(g => !g.hide);
+  return { groups, mineOnly };
+}
+function nzRow(icon, bg, color, main, detail, extra, unread) {
+  return `<div class="nudge-row${unread ? ' unread' : ''}">
+    <div class="nudge-icon" style="background:${bg};font-size:12px;font-weight:700;color:${color}">${icon}</div>
+    <div class="nudge-body">${main}${detail ? `<div class="nudge-detail">${detail}</div>` : ''}${extra || ''}</div></div>`;
+}
+const NZ_RENDER = {
+  uncontacted: x => {
+    const v = x.v, [lab, bg, col] = nzVisitLabel(v);
+    const svc = v.serviceDay === 'wednesday' ? 'Wednesday' : v.serviceDay === 'sunday' ? 'Sunday' : 'Service';
+    const when = x.days === 0 ? 'today' : x.days === 1 ? 'yesterday' : x.days + ' days ago';
+    return nzRow('!', x.days >= 3 ? '#FEF2F2' : '#FFF7ED', x.days >= 3 ? '#DC2626' : '#C2410C',
+      `<button class="nz-name" onclick="openVisitorModal(${v.id})">${v.firstName || ''} ${v.lastName || ''}</button><span class="nz-tag" style="background:${bg};color:${col}">${lab}</span>`,
+      `Visited ${svc.toLowerCase() === 'service' ? '' : svc + ' · '}${when} · Caller: ${nzCallers(v)}`, '', x.days >= 3);
+  },
+  assigned: n => {
+    const ids = n.visitorIds || [];
+    const chips = (n.names || []).map((nm, i) => ids[i] ? `<button class="my-notif-chip" onclick="openVisitorModal(${ids[i]})">${nm || 'Visitor'}</button>` : '').join('');
+    const more = (n.count || 0) > (n.names || []).length ? `<span style="font-size:11px;color:var(--mid)">+${n.count - n.names.length} more</span>` : '';
+    return nzRow('+', '#EEF2FF', '#4338CA', `<div class="nudge-title">${n.count} visitor${n.count > 1 ? 's' : ''} assigned to you</div>`, '',
+      `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${chips}${more}</div><div class="nudge-time">${timeAgo(n.at)} · by ${n.by || 'ConnectTrack'}</div>`, !n.read);
+  },
+  birthdays: x => nzRow('B', '#FFF9F0', '#B45309',
+    `<button class="nz-name" onclick="openVisitorModal(${x.v.id})">${x.v.firstName || ''} ${x.v.lastName || ''}</button><span class="nz-tag" style="background:${x.days === 0 ? '#FEF3C7' : 'var(--soft)'};color:${x.days === 0 ? '#92400E' : 'var(--mid)'}">${x.days === 0 ? 'Today' : x.days === 1 ? 'Tomorrow' : 'In ' + x.days + ' days'}</span>`,
+    `${x.d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}${x.v.phone ? ' · ' + x.v.phone : ''}`, '', x.days === 0),
+  overdue: x => nzRow('!', '#FEF2F2', '#DC2626',
+    x.v ? `<button class="nz-name" onclick="openVisitorModal(${x.v.id})">${x.v.firstName || ''} ${x.v.lastName || ''}</button>` : '<div class="nudge-title">Follow-up</div>',
+    `${x.t.type || 'Follow-up'}${x.t.notes ? ': ' + x.t.notes : ''} · due ${x.t.dueShort || x.t.due}${x.t.memberId ? ' · ' + ((teamMembers.find(m => m.id === x.t.memberId) || {}).name || '') : (x.t.memberName ? ' · ' + x.t.memberName : '')}`, '', true),
+  reminders: n => nzRow(n.icon || 'R', n.bg || 'var(--soft)', 'var(--mid)', `<div class="nudge-title">${n.title}</div>`, n.detail, '', !n.read),
+};
+const NZ_SUB = {
+  uncontacted: m => m ? 'Your visitors from the last 14 days with no call or text logged since their visit' : 'Visitors from the last 14 days with no call or text logged since their visit',
+  assigned: () => 'New assignments, newest first',
+  birthdays: () => 'Visitors with a birthday in the next 7 days',
+  overdue: () => 'Follow-up tasks past their due date',
+  reminders: () => 'Service-day call reminders',
+};
+const NZ_EMPTY = {
+  uncontacted: 'Everyone who visited in the last 14 days has been contacted. 🎉',
+  assigned: 'Nothing assigned to you yet. New assignments will show up here.',
+  birthdays: 'No birthdays in the next 7 days.',
+  overdue: 'No overdue follow-ups.', reminders: 'No reminders right now.',
+};
+function setNudgeTab(k) { nudgeTab = k; renderNudgesPage(); }
+function renderNudgesPage() {
+  const el = document.getElementById('nudgesPage'), tabsEl = document.getElementById('nudgeTabs');
+  if (!el || !tabsEl) return;
+  const { groups, mineOnly } = buildNudgeGroups();
+  if (nudgeTab !== 'all' && !groups.find(g => g.key === nudgeTab)) nudgeTab = 'all';
+  tabsEl.innerHTML = [`<button class="nz-tab${nudgeTab === 'all' ? ' active' : ''}" onclick="setNudgeTab('all')">All</button>`]
+    .concat(groups.map(g => `<button class="nz-tab${nudgeTab === g.key ? ' active' : ''}" onclick="setNudgeTab('${g.key}')">${g.label}<span class="nz-n">${g.n}</span></button>`)).join('');
+  const section = (g, limit) => {
+    const items = limit ? g.items.slice(0, limit) : g.items;
+    const more = limit && g.items.length > limit ? `<button class="nz-link" onclick="setNudgeTab('${g.key}')">See all ${g.items.length} →</button>` : '';
+    return `<div class="card" style="margin-bottom:16px">
+      <div class="nz-sec-head"><div><div class="nz-sec-title">${g.label}${g.items.length ? ` · ${g.items.length}` : ''}</div><div class="nz-sec-sub">${NZ_SUB[g.key](mineOnly)}</div></div>${more}</div>
+      ${items.length ? items.map(NZ_RENDER[g.key]).join('') : `<div class="nz-empty">${NZ_EMPTY[g.key]}</div>`}</div>`;
+  };
+  el.innerHTML = nudgeTab === 'all' ? groups.map(g => section(g, 4)).join('') : section(groups.find(g => g.key === nudgeTab));
+}
 
 // ── EDIT TEAM MEMBER ──
 function openEditMemberModal() {
