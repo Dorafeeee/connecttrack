@@ -449,6 +449,41 @@ textarea{resize:vertical;min-height:80px}
 .tm-page-v-row:hover{opacity:.75}
 
 /* ── PASTOR VIEW ── */
+.pv{max-width:1120px}
+.pv-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.pv-hello{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--deep)}
+.pv-intro{font-size:13px;color:var(--mid);margin-top:4px}
+.pv-seg{display:flex;gap:4px;padding:4px;background:#fff;border:1px solid var(--border);border-radius:999px}
+.pv-seg button{font:inherit;font-size:12px;font-weight:600;border:none;background:transparent;color:var(--ink);padding:0 16px;min-height:36px;border-radius:999px;cursor:pointer}
+.pv-seg button.on{background:var(--deep);color:#fff}
+.pv-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px 22px;margin-bottom:18px;min-width:0}
+.pv-card h2{margin:0;font-size:15px;font-weight:700;color:var(--deep)}
+.pv-card-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.pv-card-top span,.pv-sub{font-size:12px;color:var(--mid)}
+.pv-sub{margin:4px 0 14px}
+.pv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.pv-tile{font:inherit;text-align:left;border:1px solid;border-radius:12px;padding:16px;cursor:pointer}
+.pv-num{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:32px;font-weight:700;line-height:1}
+.pv-lbl{font-size:12px;font-weight:600;margin-top:8px}
+.pv-track{height:12px;background:#F1F5F9;border-radius:6px;overflow:hidden}
+.pv-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 18px;align-items:start}
+.pv-bars{display:flex;align-items:flex-end;gap:5px;height:150px;border-bottom:1px solid var(--border)}
+.pv-bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.pv-bar-n{font-size:10px;color:var(--ink);text-align:center;margin-bottom:2px}
+.pv-bar-lbls{display:flex;gap:5px;margin-top:6px}
+.pv-bar-lbls div{flex:1;font-size:9px;color:var(--mid);text-align:center;white-space:nowrap;overflow:hidden}
+.pv-legend{display:flex;gap:6px 14px;margin-top:10px;font-size:11px;color:var(--ink)}
+.pv-legend span{display:inline-flex;align-items:center;gap:6px}
+.pv-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.pv-jr-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.pv-callout{margin:16px 0 0;font-size:12px;color:var(--ink);background:var(--gold-light);border-radius:10px;padding:10px 12px}
+.pv-team{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:12px;font-size:13px;margin-bottom:12px}
+.pv-team span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-row{font:inherit;width:100%;display:flex;justify-content:space-between;gap:12px;padding:12px 0;border:none;border-bottom:1px solid #F1F5F9;background:none;text-align:left;font-size:13px;color:var(--deep);cursor:pointer}
+.pv-row b{color:var(--gold-dark)}
+.pv-h3{margin:20px 0 10px;font-size:13px;font-weight:700}
+.pv-src{display:flex;height:12px;border-radius:99px;overflow:hidden}
+@media (max-width:640px){.pv-two{grid-template-columns:minmax(0,1fr)}.pv-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-num{font-size:26px}.pv-card{padding:16px}.pv-team{grid-template-columns:90px minmax(0,1fr) 56px}.pv-hello{font-size:22px}}
 .pastor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
 .pastor-big-stat{background:var(--white);border-radius:16px;border:1px solid var(--border);box-shadow:var(--shadow);padding:20px;text-align:center}
 .pastor-big-num{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;line-height:1}
@@ -1141,6 +1176,38 @@ textarea{resize:vertical;min-height:80px}
 .donut-legend{min-width:150px}
 .bday-week-days{grid-template-columns:repeat(7,minmax(0,1fr))}
 @media (max-width:760px){.bday-week-days{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+/* Phones: whole-app layout */
+@media (max-width:760px){
+  .page{max-width:100vw;overflow-x:hidden}
+  /* page layouts stack into one column */
+  .dash-grid,.dash-grid-wide,.dash-cols,.dg-2,.dg-3,.analytics-grid,.pastor-row,.svc-panels,.f-row,.af-row,.dc-body,.peak-quad,.role-picker,.gt-toggle,
+  .page [style*="grid-template-columns:1fr 1fr"],.page [style*="grid-template-columns: 1fr 1fr"],.page [style*="grid-template-columns:2fr 1fr"],.page [style*="grid-template-columns:3fr 2fr"],
+  .page [style*="grid-template-columns:1fr 380px"],.page [style*="grid-template-columns:1fr 340px"],.page [style*="grid-template-columns:repeat(2,1fr)"],.page [style*="grid-template-columns:repeat(2, 1fr)"]{grid-template-columns:minmax(0,1fr)!important}
+  .svc-panel:first-child{border-right:none;border-bottom:1px solid var(--border)}
+  /* number tiles: two per row */
+  .kpi-strip,.kpi-row,.stats-grid,.pastor-grid,.mom-grid,.mom-cols,.pipeline-grid,.assim-weeks,.source-grid,.assign-select-grid,.import-service-grid,.mp-stats,.tm-page-stats,
+  .page [style*="grid-template-columns:repeat(3"],.page [style*="grid-template-columns:repeat(4"],.page [style*="grid-template-columns:repeat(5"],.page [style*="grid-template-columns:repeat(6"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .team-grid,.tm-grid{grid-template-columns:minmax(0,1fr)!important}
+  .page *{min-width:0}
+  .insight-banner{flex-wrap:wrap;padding:16px}
+  .insight-banner>*:last-child{width:100%;justify-content:center}
+  .page [style*="flex:1;min-width:200px"]{flex:1 1 100%!important}
+  /* wide tables scroll sideways inside their card */
+  .page table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .page table td,.page table th{white-space:nowrap}
+  .filter-bar{position:static;gap:6px}
+  .filter-bar>*{flex:1 1 140px}
+  .search-box{min-width:0;flex:1 1 100%}
+  .df-select{max-width:100%}
+  .card-header{flex-wrap:wrap;gap:8px}
+  .page [style*="justify-content:space-between"]{flex-wrap:wrap;gap:8px}
+  /* pop-ups fill the screen width */
+  .modal-overlay{padding:10px;align-items:flex-end}
+  .modal{max-width:100%!important;max-height:92vh;border-radius:16px}
+  .modal-footer{flex-wrap:wrap}
+  .modal-footer .btn{flex:1 1 auto;justify-content:center}
+  .topbar-title{flex:1}
+}
 /* Phones: sidebar slides in over the page */
 @media (max-width:760px){
   .sidebar,.sidebar.collapsed{transform:translateX(-268px);transition:transform .25s ease}
@@ -1500,10 +1567,7 @@ textarea{resize:vertical;min-height:80px}
 
   <!-- ── PASTOR'S VIEW PAGE ── -->
   <div class="page" id="page-pastor">
-    <div style="margin-bottom:20px">
-      <div style="font-size:12px;color:var(--mid)">At-a-glance overview for leadership</div>
-    </div>
-    <div id="pastorPageContent"></div>
+    <div id="pastorPageContent" class="pv"></div>
   </div>
 
   <!-- ── AUDIT LOG PAGE ── -->
@@ -2540,6 +2604,7 @@ function init() {
   setupMyNotifications();
   updateMyListNav();
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
+  else if (currentRole === 'pastor') showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]"));
   setTimeout(maybeShowWhatsNew, 1200);
 }
 
@@ -2610,7 +2675,7 @@ function showPage(id, btn) {
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if (btn) btn.classList.add('active');
-  const titles = {mylist:'My list',dashboard:'Dashboard',register:'Register New Visitor',records:'All Records',team:'Team Members',pastor:"Global Pastor's View",audit:'Audit Log',growth:'Growth Track',attendance:'Attendance',followups:'Follow-ups',assimilation:'Assimilation Track',nudges:'Nudges & Reminders',search:'Advanced Search'};
+  const titles = {mylist:'My list',dashboard:'Dashboard',register:'Register New Visitor',records:'All Records',team:'Team Members',pastor:"Pastor's View",audit:'Audit Log',growth:'Growth Track',attendance:'Attendance',followups:'Follow-ups',assimilation:'Assimilation Track',nudges:'Nudges & Reminders',search:'Advanced Search'};
   document.getElementById('pageTitle').textContent = titles[id]||id;
   if (id==='records') renderRecordsTable();
   if (id==='team') renderTeamPage();
@@ -3996,7 +4061,7 @@ function buildTodayMessage(m, list) {
 }
 
 // ── WHAT'S NEW (Connect Head + Admin, once per release) ──
-const WHATS_NEW_VERSION = '2026-12-data-update';
+const WHATS_NEW_VERSION = '2026-12-mylist-pastor-mobile';
 function maybeShowWhatsNew() {
   if (!fbDb || !fbReady || !fbAuth || !fbAuth.currentUser) return;
   if (!['connect-head', 'admin'].includes(currentRole)) return;
@@ -4007,17 +4072,23 @@ function maybeShowWhatsNew() {
     const item = (t, d) => `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #F5EFE5">
       <div style="width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0"></div>
       <div><div style="font-weight:700;font-size:13px;color:var(--deep)">${t}</div><div style="font-size:12px;color:var(--mid);line-height:1.55;margin-top:2px">${d}</div></div></div>`;
+    const head = t => `<div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-dark);margin:14px 0 2px">${t}</div>`;
     showInfoModal({
       badge: "What's new",
       title: 'What’s new in ConnectTrack',
-      body: item('Visitor records are up to date', 'All first and second timers from the Google Form sheet, up to the <b>Wednesday, December 2</b> service, are now in ConnectTrack: 41 new visitors plus extra visits and call notes for people already here. Nothing the team had entered was changed.')
-          + item('Tidier Nudges page', 'The bell now opens a sorted page: <b>Not contacted yet</b>, <b>Assigned to me</b>, <b>Birthdays</b> and more. Tap a category to see just that list, and tap a name to open the visitor.')
-          + item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>. Keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller: WhatsApp opens with their list of new visitors ready to send. Each caller needs a WhatsApp number on their profile (their card → Edit).')
-          + item('Assignment notifications', 'Callers now get a notification in ConnectTrack the moment a visitor is assigned to them, under the bell icon, plus a pop-up when they next sign in.')
-          + item('Create logins yourself', 'Go to <b>Team Members → Manage Logins</b> to give new team members a username and password, and to switch off old ones.')
-          + item('Visitor sign-in page', 'First and second timers who scan the new QR codes appear in ConnectTrack automatically and are assigned to a caller.')
+      body: head('New this week')
+          + item('Visitor records are up to date', 'All first and second timers from the Google Form sheet, up to the <b>Wednesday, December 2</b> service, are now in ConnectTrack: 41 new visitors plus extra visits and call notes for people already here. Nothing the team had entered was changed.')
+          + item('“My list” for callers', 'When callers sign in they now go straight to <b>My list</b>: only their own visitors, with <b>Call</b> and <b>WhatsApp</b> buttons (a welcome message is filled in for them) and one tap to log <b>Reached · No answer · Texted · Wrong number</b>. “No answer” brings the person back after 2 days. Their menu is shorter too: My list, Register Visitor, All Records and Nudges. <b>Please check</b> that each caller’s login is linked to their name under Team Members, or My list can’t find their visitors.')
+          + item('New Pastor’s View', 'A simpler overview for the pastor: this week’s first timers and returners, how many were <b>contacted within 48 hours</b>, who hasn’t been contacted, weekly trends, the visitor journey and each caller’s follow-up rate. Switch between This week, This month and This year, and tap any number to see the names.')
+          + item('Works on phones', 'ConnectTrack now fits a phone screen. Tap ☰ at the top left to open the menu.')
+          + item('Tidier Nudges page', 'The bell opens a sorted page: <b>Not contacted yet</b>, <b>Assigned to me</b>, <b>Birthdays</b> and more. Tap a category to see just that list.')
+          + head('Also available')
+          + item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>, keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller. Each caller needs a WhatsApp number on their profile.')
+          + item('Assignment notifications', 'Callers get a notification in ConnectTrack the moment a visitor is assigned to them, plus a pop-up when they next sign in.')
+          + item('Create logins yourself', 'Go to <b>Team Members → Manage Logins</b> to give new team members a login, and to switch off old ones.')
+          + item('Visitor sign-in page', 'First and second timers who scan the QR codes appear in ConnectTrack automatically and are assigned to a caller.')
           + item('Coming soon', 'Attendance and Advanced Search are switched off while we finish them.'),
-      primary: { label: 'Open Send Reminders', action: () => { showPage('team', [...document.querySelectorAll('.nav-item')].find(n => n.textContent.includes('Team'))); setTimeout(openReminderModal, 300); } },
+      primary: { label: 'Open Pastor’s View', action: () => showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]")) },
       secondary: { label: 'Got it' },
       onClose: markSeen,
     });
@@ -6486,7 +6557,9 @@ function loadAssimData(callback) {
   });
 }
 
-function renderAssimilationPage() {
+let assimShown = 50;
+function showMoreAssim() { assimShown += 50; renderAssimilationPage(true); }
+function renderAssimilationPage(fromLoad) {
   const el = document.getElementById('assimContent');
   if (!el) return;
 
@@ -6523,7 +6596,9 @@ function renderAssimilationPage() {
     return;
   }
 
-  el.innerHTML = `<div style="font-size:12px;color:var(--mid);margin-bottom:14px">${pool.length} visitor${pool.length!==1?'s':''} in assimilation track</div>` +
+  const total = pool.length;
+  pool = pool.slice(0, assimShown);
+  el.innerHTML = `<div style="font-size:12px;color:var(--mid);margin-bottom:14px">${total} visitor${total!==1?'s':''} in assimilation track${total>pool.length?` · showing the newest ${pool.length}`:''}</div>` +
   pool.map(v => {
     const assimData = getAssimData(v.id) || {};
     const assignedNames = (v.assignedMemberIds||[]).map(id=>teamMembers.find(m=>m.id===id)?.name.split(' ')[0]).filter(Boolean);
@@ -6565,10 +6640,10 @@ function renderAssimilationPage() {
       </div>
       <div class="assim-weeks">${weeks}</div>
     </div>`;
-  }).join('');
+  }).join('') + (total > pool.length ? `<div style="text-align:center;margin:8px 0 20px"><button class="btn btn-outline" onclick="showMoreAssim()">Show ${Math.min(50,total-pool.length)} more</button></div>` : '');
 
-  // Load fresh assimilation data from Firebase
-  loadAssimData(() => renderAssimilationPage());
+  // Load fresh assimilation data from Firebase once, then redraw (no loop)
+  if (!fromLoad) loadAssimData(() => renderAssimilationPage(true));
 }
 
 function addAudit(icon, action, detail) {
@@ -6667,128 +6742,140 @@ function renderTeamPage() {
 }
 
 // ── GLOBAL PASTOR'S VIEW ──
+// ── PASTOR'S VIEW ──
+let pvPeriod = 'week';
+function setPvPeriod(p) { pvPeriod = p; renderPastorPage(); }
+function pvVisits() {
+  // One entry per visitor per day, from visit history (attendance) plus each visitor's first-visit date
+  const byV = {};
+  const add = (vid, d) => { if (!d) return; (byV[vid] = byV[vid] || new Set()).add(d); };
+  const ids = new Set(campusVisitors().map(v => v.id));
+  attendance.forEach(a => { if (ids.has(a.visitorId)) add(a.visitorId, nzDay(a.date)); });
+  campusVisitors().forEach(v => { add(v.id, nzDay(v.dateRaw)); if (v.lastVisitDate) add(v.id, nzDay(v.lastVisitDate)); });
+  const out = [];
+  Object.entries(byV).forEach(([vid, set]) => [...set].sort().forEach((d, i) => out.push({ vid: +vid, d, first: i === 0 })));
+  return out;
+}
+function pvWindow(period) {
+  const t = new Date(); const today = ymd(t);
+  if (period === 'week') { const s = new Date(t); s.setDate(t.getDate() - t.getDay()); const e = new Date(s); e.setDate(s.getDate() + 6); return { from: ymd(s), to: ymd(e), label: 'This week', long: 'Week of ' + s.toLocaleDateString('en-US', { month: 'long', day: 'numeric' }) }; }
+  if (period === 'month') return { from: today.slice(0, 8) + '01', to: today.slice(0, 8) + '31', label: 'This month', long: t.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) };
+  return { from: today.slice(0, 4) + '-01-01', to: today.slice(0, 4) + '-12-31', label: 'This year', long: today.slice(0, 4) };
+}
+function pvShowList(title, ids) {
+  const vs = ids.map(id => visitors.find(v => v.id === id)).filter(Boolean);
+  showInfoModal({ title, body: vs.length ? `<div style="display:flex;flex-direction:column;max-height:55vh;overflow:auto">${vs.map(v => `<button class="nz-name" style="padding:10px 0;border-bottom:1px solid #F1F5F9;display:flex;justify-content:space-between;gap:10px;width:100%" onclick="document.getElementById('ctInfoModal').classList.remove('open');openVisitorModal(${v.id})"><span>${v.firstName || ''} ${v.lastName || ''}</span><span style="font-weight:500;color:var(--mid);font-size:12px">${nzCallers(v)}</span></button>`).join('')}</div>` : '<div class="nz-empty">Nobody here.</div>', secondary: { label: 'Close' } });
+}
 function renderPastorPage() {
   const el = document.getElementById('pastorPageContent');
   if (!el) return;
-  const total   = visitors.length;
-  const first   = visitors.filter(v=>v.visitType==='first').length;
-  const second  = visitors.filter(v=>v.visitType==='second').length;
-  const now     = new Date();
-  const thisMonthV = visitors.filter(v=>{ const d=v.dateRaw?new Date(v.dateRaw):parseDateStr(v.date); return d&&d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth(); }).length;
-  const sixMonthsMs = 6*30*24*60*60*1000;
-  const secondPhones = new Set(visitors.filter(v=>v.visitType==='second').map(v=>v.phone.replace(/\s/g,'')));
-  const atRisk = visitors.filter(v=>{ if(v.visitType!=='first') return false; const d=v.dateRaw?new Date(v.dateRaw):parseDateStr(v.date); return d&&(now-d)>=sixMonthsMs&&!secondPhones.has(v.phone.replace(/\s/g,'')); }).length;
-  const growthYes = visitors.filter(v=>v.growthTrack==='yes').length;
-  const workers   = visitors.filter(v=>v.isWorker).length;
-  const convRate  = second > 0 ? Math.round((workers/second)*100) : 0;
-  const returnRate = total>0 ? Math.round((second/total)*100) : 0;
-  const totalCalls = contactLogs.filter(l=>l.type==='call').length;
-  const totalTexts = contactLogs.filter(l=>l.type==='text').length;
-
-  // Source breakdown
-  const srcCount = {};
-  visitors.forEach(v=>{ srcCount[v.source]=(srcCount[v.source]||0)+1; });
-  const topSources = Object.entries(srcCount).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  const maxSrc = topSources[0]?.[1]||1;
-
-  // Service day breakdown
-  const sundayCount = visitors.filter(v=>v.serviceDay==='sunday').length;
-  const wedCount    = visitors.filter(v=>v.serviceDay==='wednesday').length;
-
-  // Age group breakdown
-  const ageCount = {};
-  visitors.forEach(v=>{ if(v.ageGroup) ageCount[v.ageGroup]=(ageCount[v.ageGroup]||0)+1; });
-  const topAges = Object.entries(ageCount).sort((a,b)=>b[1]-a[1]);
-  const maxAge = topAges[0]?.[1]||1;
-
-  // Team performance
-  const teamPerf = teamMembers.map(m=>({
-    name: m.name.split(' ').slice(-1)[0],
-    calls: contactLogs.filter(l=>l.memberId===m.id&&l.type==='call').length,
-    texts: contactLogs.filter(l=>l.memberId===m.id&&l.type==='text').length,
-    assigned: getAssignedVisitors(m).length
-  })).sort((a,b)=>(b.calls+b.texts)-(a.calls+a.texts));
-
-  // Key insights
-  const insights = [];
-  if (workers>0) insights.push({icon:'+',text:`<strong>${workers} visitor${workers!==1?'s':''}</strong> have become workers — ${convRate}% conversion from second timers`});
-  if (atRisk>0) insights.push({icon:'!',text:`<strong>${atRisk} first timer${atRisk!==1?'s':''}</strong> haven't returned in 6+ months and need follow-up`});
-  if (growthYes>0) insights.push({icon:'↑',text:`<strong>${growthYes} visitor${growthYes!==1?'s':''}</strong> expressed interest in Growth Track enrollment`});
-  if (returnRate>0) insights.push({icon:'↩',text:`Return rate is <strong>${returnRate}%</strong> — ${second} of ${total} visitors came back as second timers`});
-  if (thisMonthV>0) insights.push({icon:'+',text:`<strong>${thisMonthV} new visitor${thisMonthV!==1?'s':''}</strong> registered this month`});
-  if (totalCalls+totalTexts>0) insights.push({icon:'C',text:`Team has made <strong>${totalCalls} calls</strong> and sent <strong>${totalTexts} texts</strong> to visitors`});
-
-  if (!total) {
-    el.innerHTML = `<div class="empty-state card" style="padding:60px 20px"><div class="es-text">Register visitors to see the pastor's overview</div></div>`;
-    return;
+  if (!campusVisitors().length) { el.innerHTML = `<div class="empty-state card" style="padding:60px 20px"><div class="es-text">Register visitors to see the pastor's overview</div></div>`; return; }
+  const W = pvWindow(pvPeriod), today = ymd(new Date());
+  const V = pvVisits();
+  const inWin = V.filter(x => x.d >= W.from && x.d <= W.to && x.d <= today);
+  const firstIds = [...new Set(inWin.filter(x => x.first).map(x => x.vid))];
+  const backIds = [...new Set(inWin.filter(x => !x.first).map(x => x.vid))].filter(id => !firstIds.includes(id));
+  // follow-up: each visitor's latest visit in the window, contacted within 48h of it?
+  const lastIn = {}; inWin.forEach(x => { if (!lastIn[x.vid] || x.d > lastIn[x.vid]) lastIn[x.vid] = x.d; });
+  const logsBy = {}; contactLogs.forEach(l => (logsBy[l.visitorId] = logsBy[l.visitorId] || []).push(nzDay(l.date)));
+  const addDays = (d, n) => ymd(new Date(new Date(d + 'T12:00:00').getTime() + n * 86400000));
+  const all = Object.keys(lastIn).map(Number);
+  const fast = all.filter(id => (logsBy[id] || []).some(d => d >= lastIn[id] && d <= addDays(lastIn[id], 2)));
+  const notYet = all.filter(id => !(logsBy[id] || []).some(d => d >= lastIn[id]));
+  const pct = all.length ? Math.round(fast.length / all.length * 100) : 0;
+  window._pv = { firstIds, backIds, notYet, fast };
+  const tile = (num, sub, lbl, bg, bd, col, lcol, onclick, extra = '') => `<button class="pv-tile" style="background:${bg};border-color:${bd}" onclick="${onclick}">
+    <div class="pv-num" style="color:${col}">${num}${sub ? `<span style="font-size:18px;color:var(--mid)"> ${sub}</span>` : ''}</div>
+    <div class="pv-lbl" style="color:${lcol}">${lbl}</div>${extra}</button>`;
+  // trend: last 13 weeks
+  const sun = new Date(); sun.setDate(sun.getDate() - sun.getDay());
+  const weeks = [];
+  for (let i = 12; i >= 0; i--) {
+    const s = new Date(sun); s.setDate(sun.getDate() - i * 7); const a = ymd(s), b = addDays(a, 6);
+    const w = V.filter(x => x.d >= a && x.d <= b);
+    weeks.push({ a, ft: w.filter(x => x.first).length, rt: w.filter(x => !x.first).length, lbl: s.getDate() <= 7 || i === 12 ? s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : String(s.getDate()) });
   }
-
+  const wmax = Math.max(10, ...weeks.map(w => w.ft + w.rt));
+  // journey (this year)
+  const yr = today.slice(0, 4);
+  const yv = campusVisitors().filter(v => nzDay(v.dateRaw).startsWith(yr));
+  const came = yv.filter(v => (v.visitCount || 1) > 1 || v.visitType === 'second').length;
+  const gtInt = yv.filter(v => getGrowthStage(v)).length;
+  const gtReg = yv.filter(v => ['registered', 'completed', 'serving'].includes(getGrowthStage(v))).length;
+  const serving = yv.filter(v => v.isWorker || getGrowthStage(v) === 'serving').length;
+  const jr = (label, n, of, color, note) => `<div><div class="pv-jr-top"><span>${label}</span><span><b>${n.toLocaleString()}</b>${of ? ` <span style="color:var(--mid)">· ${Math.round(n / of * 100)}%</span>` : ''}</span></div>
+    <div class="pv-track"><div style="height:12px;border-radius:6px;background:${color};width:${of ? Math.max(n ? 2 : 0, Math.round(n / of * 100)) : 100}%"></div></div>${note ? `<div style="font-size:11px;color:var(--mid);margin-top:4px">${note}</div>` : ''}</div>`;
+  // last full month not returned
+  const lm = new Date(); lm.setDate(1); lm.setMonth(lm.getMonth() - 1); const lmKey = ymd(lm).slice(0, 7);
+  const lmFirst = campusVisitors().filter(v => nzDay(v.dateRaw).startsWith(lmKey));
+  const lmNot = lmFirst.filter(v => !((v.visitCount || 1) > 1 || v.visitType === 'second'));
+  window._pv.lmNot = lmNot.map(v => v.id);
+  // team
+  const team = teamMembers.map(m => { const mine = all.filter(id => ((visitors.find(v => v.id === id) || {}).assignedMemberIds || []).includes(m.id)); return { name: m.name, of: mine.length, done: mine.filter(id => fast.includes(id)).length }; })
+    .filter(t => t.of).sort((a, b) => b.done / b.of - a.done / a.of || b.of - a.of);
+  // sources (this year)
+  const cat = v => { const h = String(v.howHeard || '').toLowerCase();
+    if (!h.trim()) return v.source && v.source !== 'other' ? ({ family: 'Friends & family', openheaven: 'Open Heaven' }[v.source] || 'Online & social') : null;
+    if (/friend|family|sister|brother|member|colleague|invit|husband|wife|mum|mom|mother|father|dad|church|neighbo|cousin|aunt|uncle|pastor/.test(h)) return 'Friends & family';
+    if (/instagram|facebook|tiktok|youtube|twitter|social|online|internet|google|website|\bx\b/.test(h)) return 'Online & social';
+    if (/open ?heaven/.test(h)) return 'Open Heaven';
+    if (/pass|walk|drove|driv|sign|banner|billboard|street|nearby|close by|live around|area/.test(h)) return 'Passing by';
+    return 'Other'; };
+  const src = {}; let srcN = 0; yv.forEach(v => { const c = cat(v); if (c) { src[c] = (src[c] || 0) + 1; srcN++; } });
+  const srcCols = { 'Friends & family': '#B8860B', 'Online & social': '#0F766E', 'Open Heaven': '#6D28D9', 'Passing by': '#2563EB', 'Other': '#CBD5E1' };
+  const srcList = Object.entries(src).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
+  const bdays = buildNudgeGroups().groups.find(g => g.key === 'birthdays');
+  const gtWaiting = campusVisitors().filter(v => getGrowthStage(v) === 'interested');
+  window._pv.gtWaiting = gtWaiting.map(v => v.id);
+  const hr = new Date().getHours();
   el.innerHTML = `
-    <div class="pastor-grid">
-      <div class="pastor-big-stat"><div class="pastor-big-num" style="color:var(--gold)">${total}</div><div class="pastor-big-lbl">Total Visitors</div></div>
-      <div class="pastor-big-stat"><div class="pastor-big-num" style="color:var(--first)">${first}</div><div class="pastor-big-lbl">First Timers</div></div>
-      <div class="pastor-big-stat"><div class="pastor-big-num" style="color:var(--second)">${second}</div><div class="pastor-big-lbl">Second Timers</div></div>
-      <div class="pastor-big-stat"><div class="pastor-big-num" style="color:var(--danger)">${atRisk}</div><div class="pastor-big-lbl">At-Risk (6 mo.)</div></div>
+    <div class="pv-head">
+      <div><div class="pv-hello">Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}${currentRole === 'pastor' ? ', Pastor' : ''}</div>
+      <div class="pv-intro">Here's how the connect team is doing. Tap any number to see the names.</div></div>
+      <div class="pv-seg" role="group" aria-label="Time period">${[['week', 'This week'], ['month', 'This month'], ['year', 'This year']].map(([k, t]) => `<button class="${pvPeriod === k ? 'on' : ''}" onclick="setPvPeriod('${k}')">${t}</button>`).join('')}</div>
     </div>
-
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px">
-      <div class="pastor-big-stat" style="padding:14px"><div style="font-size:11px;color:var(--mid);margin-bottom:6px">Return Rate</div><div style="font-size:28px;font-weight:700;font-family:'Cormorant Garamond',serif;color:var(--second)">${returnRate}%</div></div>
-      <div class="pastor-big-stat" style="padding:14px"><div style="font-size:11px;color:var(--mid);margin-bottom:6px">Workers</div><div style="font-size:28px;font-weight:700;font-family:'Cormorant Garamond',serif;color:#059669">${workers}</div></div>
-      <div class="pastor-big-stat" style="padding:14px"><div style="font-size:11px;color:var(--mid);margin-bottom:6px">2nd Timer → Worker</div><div style="font-size:28px;font-weight:700;font-family:'Cormorant Garamond',serif;color:#059669">${convRate}%</div></div>
-      <div class="pastor-big-stat" style="padding:14px"><div style="font-size:11px;color:var(--mid);margin-bottom:6px">Growth Track Interest</div><div style="font-size:28px;font-weight:700;font-family:'Cormorant Garamond',serif;color:#7C3AED">${growthYes}</div></div>
+    <section class="pv-card">
+      <div class="pv-card-top"><h2>${W.long}</h2><span>${inWin.length ? `${all.length} visitor${all.length === 1 ? '' : 's'}` : 'No visits recorded yet'}</span></div>
+      <div class="pv-tiles">
+        ${tile(firstIds.length, '', 'First timers', 'var(--first-bg)', 'var(--first-light)', 'var(--first)', 'var(--first-dark)', "pvShowList('First timers',window._pv.firstIds)")}
+        ${tile(backIds.length, '', 'Came back', 'var(--second-bg)', 'var(--second-light)', 'var(--second)', 'var(--second-dark)', "pvShowList('Came back',window._pv.backIds)")}
+        ${tile(fast.length, 'of ' + all.length, 'Contacted within 48 hours', '#fff', 'var(--border)', 'var(--deep)', 'var(--ink)', "pvShowList('Contacted within 48 hours',window._pv.fast)", `<div class="pv-track" style="margin-top:10px;height:6px"><div style="width:${pct}%;height:6px;background:var(--gold);border-radius:99px"></div></div>`)}
+        ${tile(notYet.length, '', 'Not contacted yet →', '#FEF2F2', '#FECACA', '#B91C1C', '#991B1B', "pvShowList('Not contacted yet',window._pv.notYet)")}
+      </div>
+    </section>
+    <div class="pv-two">
+      <section class="pv-card">
+        <h2>Visitors per week</h2><p class="pv-sub">Last 13 weeks · first timers and returning visitors</p>
+        <div class="pv-bars" role="img" aria-label="Visitors per week for the last 13 weeks">${weeks.map(w => `<div class="pv-bar"><div class="pv-bar-n">${w.ft + w.rt || ''}</div><div style="height:${Math.round(w.ft / wmax * 120)}px;background:var(--first);border-radius:3px 3px 0 0"></div><div style="height:${Math.round(w.rt / wmax * 120)}px;background:#A78BFA"></div></div>`).join('')}</div>
+        <div class="pv-bar-lbls">${weeks.map(w => `<div>${w.lbl}</div>`).join('')}</div>
+        <div class="pv-legend"><span><i style="background:var(--first)"></i>First timers</span><span><i style="background:#A78BFA"></i>Returning</span></div>
+      </section>
+      <section class="pv-card">
+        <h2>Visitor journey, ${yr}</h2><p class="pv-sub">Where people are lost between steps</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          ${jr('First visit', yv.length, 0, 'var(--first)')}
+          ${jr('Came back at least once', came, yv.length, 'var(--second)')}
+          ${jr('Interested in Growth Track', gtInt, yv.length, 'var(--gold)')}
+          ${jr('Registered for Growth Track', gtReg, yv.length, '#7C3AED', gtReg ? '' : 'Move people forward on the Growth Track page to fill this in')}
+          ${jr('Serving / worker', serving, yv.length, '#059669')}
+        </div>
+        ${lmFirst.length ? `<p class="pv-callout">Of ${lmFirst.length} first timers in ${lm.toLocaleDateString('en-US', { month: 'long' })}, <b>${lmNot.length} haven't come back yet</b>. <button class="nz-link" onclick="pvShowList('Not back yet',window._pv.lmNot)">See them</button></p>` : ''}
+      </section>
     </div>
-
-    <div class="pastor-row">
-      <div class="pastor-card">
-        <div class="pastor-card-hdr">Source Breakdown</div>
-        <div class="pastor-card-body">
-          ${topSources.map(([src,cnt])=>`
-            <div class="pastor-bar-row">
-              <div class="pastor-bar-label">${srcLabel(src).replace(/[^\w\s]/g,'').trim()||src}</div>
-              <div class="pastor-bar-track"><div class="pastor-bar-fill" style="width:${Math.round(cnt/maxSrc*100)}%;background:var(--gold)"></div></div>
-              <div class="pastor-bar-count">${cnt}</div>
-            </div>`).join('')}
-          ${!topSources.length?'<div style="font-size:12px;color:var(--mid);font-style:italic">No source data yet</div>':''}
-        </div>
-      </div>
-      <div class="pastor-card">
-        <div class="pastor-card-hdr">Age Group Distribution</div>
-        <div class="pastor-card-body">
-          ${topAges.map(([age,cnt])=>`
-            <div class="pastor-bar-row">
-              <div class="pastor-bar-label">${age}</div>
-              <div class="pastor-bar-track"><div class="pastor-bar-fill" style="width:${Math.round(cnt/maxAge*100)}%;background:var(--second)"></div></div>
-              <div class="pastor-bar-count">${cnt}</div>
-            </div>`).join('')}
-          ${!topAges.length?'<div style="font-size:12px;color:var(--mid);font-style:italic">No age data captured yet</div>':''}
-        </div>
-      </div>
-    </div>
-
-    <div class="pastor-row">
-      <div class="pastor-card">
-        <div class="pastor-card-hdr">Team Performance</div>
-        <div class="pastor-card-body">
-          ${teamPerf.length ? teamPerf.map(m=>`
-            <div class="pastor-bar-row" style="margin-bottom:12px">
-              <div class="pastor-bar-label" style="width:110px">${m.name}</div>
-              <div style="flex:1">
-                <div style="font-size:10px;color:var(--mid);margin-bottom:3px">${m.assigned} assigned · ${m.calls} calls · ${m.texts} texts</div>
-                <div style="display:flex;gap:4px">
-                  ${m.calls?`<div style="height:6px;background:var(--first);border-radius:20px;width:${Math.min(m.calls*6,80)}px"></div>`:''}
-                  ${m.texts?`<div style="height:6px;background:var(--second);border-radius:20px;width:${Math.min(m.texts*6,80)}px"></div>`:''}
-                </div>
-              </div>
-            </div>`).join('') : '<div style="font-size:12px;color:var(--mid);font-style:italic">No team members added yet</div>'}
-        </div>
-      </div>
-      <div class="pastor-card">
-        <div class="pastor-card-hdr">Key Insights</div>
-        <div class="pastor-card-body">
-          ${insights.length ? insights.map(i=>`<div class="pastor-insight"><div class="pastor-insight-icon">${i.icon}</div><div class="pastor-insight-text">${i.text}</div></div>`).join('') : '<div style="font-size:12px;color:var(--mid);font-style:italic">Register visitors to see insights</div>'}
-          ${(sundayCount||wedCount)?`<div class="pastor-insight"><div class="pastor-insight-icon" style="flex-shrink:0"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4" opacity=".6"/><line x1="1" y1="7" x2="15" y2="7" stroke="currentColor" stroke-width="1.3" opacity=".6"/><line x1="5" y1="1" x2="5" y2="5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/><line x1="11" y1="1" x2="11" y2="5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".6"/></svg></div><div class="pastor-insight-text"><strong>${sundayCount}</strong> Sunday visitors · <strong>${wedCount}</strong> Wednesday visitors</div></div>`:''}
-        </div>
-      </div>
+    <div class="pv-two">
+      <section class="pv-card">
+        <h2>Team follow-up · ${W.label.toLowerCase()}</h2><p class="pv-sub">Assigned visitors reached within 48 hours of their visit</p>
+        ${team.length ? team.map(t => { const r = t.done / t.of; return `<div class="pv-team"><span>${t.name}</span><div class="pv-track" style="height:8px"><div style="width:${Math.round(r * 100)}%;height:8px;border-radius:99px;background:${r >= .75 ? 'var(--first)' : r >= .5 ? 'var(--gold)' : 'var(--danger)'}"></div></div><span style="text-align:right">${t.done} of ${t.of}</span></div>`; }).join('') : '<div class="nz-empty" style="padding:8px 0">No assigned visitors in this period yet.</div>'}
+      </section>
+      <section class="pv-card">
+        <h2>Needs your attention</h2>
+        <button class="pv-row" onclick="pvShowList('Not contacted yet',window._pv.notYet)"><span>${notYet.length} visitor${notYet.length === 1 ? '' : 's'} not contacted yet</span><b style="color:#B91C1C">View</b></button>
+        <button class="pv-row" onclick="setNudgeTab('birthdays');showPage('nudges',document.getElementById('nudgeNavBtn'))"><span>${bdays ? bdays.n : 0} birthday${bdays && bdays.n === 1 ? '' : 's'} in the next 7 days</span><b>View</b></button>
+        <button class="pv-row" onclick="pvShowList('Interested in Growth Track, not registered yet',window._pv.gtWaiting)"><span>${gtWaiting.length} interested in Growth Track, not registered yet</span><b>View</b></button>
+        <h3 class="pv-h3">How visitors heard about Petra, ${yr}</h3><div style="font-size:11px;color:var(--mid);margin:-6px 0 10px">From ${srcN.toLocaleString()} visitors who answered</div>
+        <div class="pv-src">${srcList.map(([k, n]) => `<div style="width:${n / srcN * 100}%;background:${srcCols[k]}"></div>`).join('')}</div>
+        <div class="pv-legend" style="flex-wrap:wrap">${srcList.map(([k, n]) => `<span><i style="background:${srcCols[k]}"></i>${k} ${n / srcN < .01 ? '<1' : Math.round(n / srcN * 100)}%</span>`).join('')}</div>
+      </section>
     </div>`;
 }
 
