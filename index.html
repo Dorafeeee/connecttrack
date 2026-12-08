@@ -678,6 +678,10 @@ textarea{resize:vertical;min-height:80px}
 .login-error{color:var(--danger);font-size:12px;margin-bottom:12px;display:none;padding:8px 12px;background:#FEF2F2;border-radius:8px;border:1px solid #FECACA}
 .login-btn{width:100%;padding:13px;border:none;border-radius:10px;background:linear-gradient(135deg,var(--gold-mid),var(--gold-dark));color:white;font-family:'DM Sans','Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;margin-top:4px}
 .login-btn:hover{opacity:.9;transform:translateY(-1px);box-shadow:0 6px 20px rgba(212,160,23,.35)}
+.login-forgot{display:block;margin:12px auto 0;background:none;border:none;font:inherit;font-size:13px;font-weight:600;color:var(--gold-dark);cursor:pointer;padding:6px}
+.login-forgot-panel{display:none;margin-top:12px;padding:14px;border:1px solid var(--border);border-radius:12px;background:#FFFCF5}
+.login-forgot-panel.open{display:block}
+.login-forgot-panel input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:14px}
 .login-footer{text-align:center;margin-top:20px;font-size:11px;color:var(--muted)}
 
 
@@ -1208,6 +1212,7 @@ textarea{resize:vertical;min-height:80px}
   .modal-footer .btn{flex:1 1 auto;justify-content:center}
   .topbar-title{flex:1}
 }
+@media (max-width:760px){.lg-row{flex-wrap:wrap}.lg-row .lg-info{flex:1 1 100%!important}}
 /* Phones: sidebar slides in over the page */
 @media (max-width:760px){
   .sidebar,.sidebar.collapsed{transform:translateX(-268px);transition:transform .25s ease}
@@ -1252,6 +1257,14 @@ textarea{resize:vertical;min-height:80px}
     </div>
     <div class="login-error" id="loginError">Incorrect username or password. Please try again.</div>
     <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <button type="button" class="login-forgot" onclick="toggleForgot()">Forgot password?</button>
+    <div class="login-forgot-panel" id="forgotPanel">
+      <div style="font-size:13px;font-weight:700;color:var(--deep);margin-bottom:4px">Forgot your password?</div>
+      <div style="font-size:12px;color:var(--mid);line-height:1.55;margin-bottom:10px">Enter your username and we'll let the Connect Head know. She can see your password and will send it to you.</div>
+      <input type="text" id="forgotUser" placeholder="Your username" autocomplete="username" aria-label="Your username" onkeydown="if(event.key==='Enter')sendPasswordHelp()">
+      <button type="button" class="login-btn" id="forgotBtn" style="margin-top:10px" onclick="sendPasswordHelp()">Ask the Connect Head</button>
+      <div id="forgotResult" style="font-size:12px;line-height:1.55;margin-top:10px"></div>
+    </div>
     <div class="login-footer">ConnectTrack · Petra Christian Centre · Lekki Campus</div>
   </div>
 </div>
@@ -1554,6 +1567,10 @@ textarea{resize:vertical;min-height:80px}
         <button class="btn btn-outline" onclick="openReminderModal()" style="display:flex;align-items:center;gap:7px">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a4.5 4.5 0 014.5 4.5v2.5l1 1.5h-11l1-1.5V6A4.5 4.5 0 017 1.5z" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 11.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3"/></svg>
           Send Reminders
+        </button>
+        <button class="btn btn-outline" id="shareOutBtn" onclick="openShareUnassigned()" style="display:none;align-items:center;gap:7px">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="3.5" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="10.5" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="10.5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 5.3L4 8.7M8 5.3l2 3.4" stroke="currentColor" stroke-width="1.3"/></svg>
+          Share out visitors
         </button>
         <button class="btn btn-outline" id="manageLoginsBtn" onclick="openLoginsModal()" style="display:none;align-items:center;gap:7px">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.3"/></svg>
@@ -2022,6 +2039,7 @@ textarea{resize:vertical;min-height:80px}
           <option value="both">Both (First & Second Timers)</option>
           <option value="first">First Timers Only</option>
           <option value="second">Second Timers Only</option>
+          <option value="paused">Paused (no new visitors for now)</option>
         </select>
       </div>
     </div>
@@ -2353,6 +2371,31 @@ function showLoginPage() {
 
 } // end firebase available check
 
+function toggleForgot() {
+  const p = document.getElementById('forgotPanel');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) {
+    const u = document.getElementById('loginUsername').value.trim();
+    if (u) document.getElementById('forgotUser').value = u;
+    document.getElementById('forgotUser').focus();
+  }
+}
+async function sendPasswordHelp() {
+  const user = document.getElementById('forgotUser').value.trim().toLowerCase().replace(/@petra\.ct$/, '').slice(0, 40);
+  const out = document.getElementById('forgotResult'), btn = document.getElementById('forgotBtn');
+  if (!user) { out.innerHTML = '<span style="color:var(--danger)">Enter your username first.</span>'; return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    if (!fbDb) throw new Error('offline');
+    await fbDb.ref('connecttrack/passwordHelp').push({ username: user, at: firebase.database.ServerValue.TIMESTAMP });
+    out.innerHTML = '<span style="color:#166534"><b>Done.</b> The Connect Head has been told you need your password. She’ll send it to you, usually on WhatsApp.</span>';
+    btn.textContent = 'Sent';
+  } catch (e) {
+    out.innerHTML = '<span style="color:var(--ink)">We couldn’t send the request. Please message the Connect Head directly: she can see your password in ConnectTrack.</span>';
+    btn.disabled = false; btn.textContent = 'Ask the Connect Head';
+  }
+}
+
 async function doLogin() {
   const email = document.getElementById('loginUsername').value.trim();
   const pass  = document.getElementById('loginPassword').value;
@@ -2375,6 +2418,8 @@ async function doLogin() {
 }
 
 async function logout() {
+  if (fbDb && pwHelpListening) { fbDb.ref('connecttrack/passwordHelp').off(); pwHelpListening = false; pwHelp = {}; pwHelpSeen = null; }
+  ctPasswords = {};
   if (fbAuth) await fbAuth.signOut();
   currentUser = ''; currentRole = '';
   document.querySelectorAll('.nav-item').forEach(btn=>btn.style.display='');
@@ -2602,6 +2647,7 @@ function init() {
   initSidebar();
   refreshAll();
   setupMyNotifications();
+  setupPasswordHelpListener();
   updateMyListNav();
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
   else if (currentRole === 'pastor') showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]"));
@@ -3530,7 +3576,7 @@ function renderTeamList() {
     const col = avColor(m.name);
     const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
     const badgeCls = m.assign==='first'?'tm-first':m.assign==='second'?'tm-second':'tm-both';
-    const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':'Both Groups';
+    const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
     return `<div class="tm-card">
       <div class="tm-av" style="background:${col}22;color:${col}">${ini}</div>
       <div class="tm-info">
@@ -3558,7 +3604,7 @@ function addTeamMember(e) {
   renderTeamList();
   renderTeamPage();
   refreshAll();
-  const lbl = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':'Both Groups';
+  const lbl = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
   showToast('✓',`${m.name} added!`,`Assigned to ${lbl}`);
 }
 
@@ -3586,12 +3632,60 @@ function setupSubmissionListener() {
     err => console.warn('Sign-in inbox not readable yet:', err && err.message));
 }
 const lagosDay = ms => new Date(ms).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });   // YYYY-MM-DD
-function pickCallerFor(kind) {
-  const pool = teamMembers.filter(m => !m.assign || m.assign === 'both' || m.assign === kind);
-  if (!pool.length) return null;
+// Fair assignment: the caller with the fewest visitors in the last 30 days gets the next one.
+// Ties go to whoever was assigned someone longest ago, so nobody is favoured by their name.
+function callerLoad(m) {
   const since = Date.now() - 30*864e5;
-  const load = m => visitors.filter(v => (v.assignedMemberIds||[]).includes(m.id) && new Date(v.dateRaw||0).getTime() >= since).length;
-  return pool.slice().sort((a,b) => load(a) - load(b) || a.name.localeCompare(b.name))[0];
+  return visitors.filter(v => (v.assignedMemberIds||[]).includes(m.id) && new Date(v.lastVisitDate||v.dateRaw||0).getTime() >= since).length;
+}
+function callerLastAssigned(m) {
+  let t = 0;
+  visitors.forEach(v => { const a = v.assignedAt && v.assignedAt[m.id]; if (a) t = Math.max(t, new Date(a).getTime() || 0); });
+  return t;
+}
+function eligibleCallers(kind) {
+  return teamMembers.filter(m => m.assign !== 'paused' && (!m.assign || m.assign === 'both' || m.assign === kind));
+}
+function pickCallerFor(kind, extra) {
+  const pool = eligibleCallers(kind);
+  if (!pool.length) return null;
+  extra = extra || {};
+  return pool.map(m => ({ m, load: callerLoad(m) + (extra[m.id] || 0), last: extra['t' + m.id] || callerLastAssigned(m) }))
+    .sort((a, b) => a.load - b.load || a.last - b.last || a.m.name.localeCompare(b.m.name))[0].m;
+}
+function openShareUnassigned() {
+  const since = Date.now() - 30*864e5;
+  const list = campusVisitors().filter(v => !(v.assignedMemberIds||[]).length && new Date(v.lastVisitDate||v.dateRaw||0).getTime() >= since)
+    .sort((a, b) => String(a.dateRaw).localeCompare(String(b.dateRaw)));
+  if (!eligibleCallers('first').length && !eligibleCallers('second').length) return showToast('!', 'No callers available', 'Add team members or un-pause someone first');
+  const extra = {}, plan = [];
+  list.forEach((v, i) => {
+    const m = pickCallerFor(v.visitType === 'second' ? 'second' : 'first', extra);
+    if (!m) return;
+    extra[m.id] = (extra[m.id] || 0) + 1; extra['t' + m.id] = Date.now() + i;
+    plan.push([v, m]);
+  });
+  const rows = teamMembers.map(m => ({ m, now: callerLoad(m), add: extra[m.id] || 0 }))
+    .sort((a, b) => (b.now + b.add) - (a.now + a.add));
+  const max = Math.max(1, ...rows.map(r => r.now + r.add));
+  const body = `<div style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:12px">${list.length
+      ? `<b>${list.length}</b> visitor${list.length === 1 ? '' : 's'} from the last 30 days ${list.length === 1 ? 'has' : 'have'} no caller. Here's how they'd be shared so everyone ends up with a similar number:`
+      : 'Everyone from the last 30 days already has a caller. Here is each caller’s current load:'}</div>
+    ${rows.map(r => `<div style="display:grid;grid-template-columns:100px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:12px;margin-bottom:8px">
+      <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.m.name}${r.m.assign === 'paused' ? ' <span style="color:var(--mid);font-weight:500">(paused)</span>' : ''}</span>
+      <div style="height:10px;background:#F1F5F9;border-radius:99px;overflow:hidden;display:flex"><div style="width:${r.now / max * 100}%;background:#94A3B8"></div><div style="width:${r.add / max * 100}%;background:var(--gold)"></div></div>
+      <span style="text-align:right">${r.now}${r.add ? ` <b style="color:var(--gold-dark)">+${r.add}</b>` : ''}</span></div>`).join('')}
+    <div style="font-size:11px;color:var(--mid);margin-top:10px">Grey: visitors they already have from the last 30 days · Gold: new ones. Callers set to “Paused” get none. New visitors are shared out the same way automatically.</div>`;
+  showInfoModal({ badge: 'Fair assignment', title: 'Share out unassigned visitors', body,
+    primary: plan.length ? { label: `Assign ${plan.length} visitor${plan.length === 1 ? '' : 's'}`, action: () => {
+      const now = new Date().toISOString();
+      plan.forEach(([v, m]) => { v.assignedMemberIds = [m.id]; });
+      fbSave('visitors', visitors);
+      addAudit('U+', 'Visitors Shared Out', `${plan.length} unassigned visitors shared fairly across ${new Set(plan.map(p => p[1].id)).size} callers`);
+      showToast('✓', `${plan.length} visitors assigned`, 'Each caller has been notified');
+      refreshAll(); renderTeamPage();
+    } } : null,
+    secondary: { label: plan.length ? 'Cancel' : 'Close' } });
 }
 function mapHowHeard(s) {
   s = String(s||'').toLowerCase();
@@ -3731,6 +3825,93 @@ const canManageLogins = () => currentRole === 'admin' || currentRole === 'connec
 const ROLE_LABELS = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor' };
 let ctUserRoles = {};
 
+// Passwords live in /loginSecrets, outside /connecttrack, so only Admin and Connect Head can read them.
+let ctSecretsOk = null;   // null = unknown, false = rules not published yet (fallback to userRoles)
+async function savePassword(key, pass) {
+  const rec = { password: pass, setAt: new Date().toISOString(), setBy: currentUser };
+  try {
+    await fbDb.ref('loginSecrets/' + key).set(rec);
+    ctSecretsOk = true;
+    await fbDb.ref('connecttrack/userRoles/' + key + '/tempPassword').remove().catch(() => {});
+  } catch (e) {
+    ctSecretsOk = false;
+    await fbDb.ref('connecttrack/userRoles/' + key).update({ tempPassword: pass });
+  }
+}
+async function loadPasswords() {
+  let secrets = {};
+  try { secrets = (await fbDb.ref('loginSecrets').once('value')).val() || {}; ctSecretsOk = true; } catch (e) { ctSecretsOk = false; }
+  const out = {};
+  Object.entries(secrets).forEach(([k, r]) => { if (r && r.password) out[k] = r.password; });
+  // Older logins kept their password in userRoles: use it, and move it somewhere safer when we can
+  for (const [k, r] of Object.entries(ctUserRoles)) {
+    if (r && r.tempPassword && !out[k]) { out[k] = r.tempPassword; if (ctSecretsOk) await savePassword(k, r.tempPassword); }
+    else if (r && r.tempPassword && ctSecretsOk) await fbDb.ref('connecttrack/userRoles/' + k + '/tempPassword').remove().catch(() => {});
+  }
+  return out;
+}
+function canSeePasswordOf(role) {
+  return currentRole === 'admin' ? role !== 'admin' : currentRole === 'connect-head' ? role === 'team-member' : false;
+}
+function loginMessage(name, user, pass) {
+  return `Hi ${String(name || user).split(' ')[0]}, here are your ConnectTrack login details:\nLink: ${location.origin}\nUsername: ${user}\nPassword: ${pass}`;
+}
+function copyLogin(btn) {
+  const d = btn.dataset;
+  navigator.clipboard.writeText(loginMessage(d.name, d.user, ctPasswords[d.key] || '')).then(() => showToast('✓', 'Copied', 'Paste it into WhatsApp'));
+}
+function togglePw(btn) {
+  const span = document.getElementById('pw_' + btn.dataset.key);
+  const shown = span.dataset.shown === '1';
+  span.textContent = shown ? '••••••••' : (ctPasswords[btn.dataset.key] || '');
+  span.dataset.shown = shown ? '0' : '1';
+  btn.textContent = shown ? 'Show' : 'Hide';
+}
+let ctPasswords = {};
+
+// ── PASSWORD HELP REQUESTS (from "Forgot password?" on the sign-in page) ──
+let pwHelp = {}, pwHelpListening = false, pwHelpSeen = null;
+function setupPasswordHelpListener() {
+  if (!fbDb || pwHelpListening || !canManageLogins()) return;
+  pwHelpListening = true;
+  if (!Object.keys(ctUserRoles).length) fbDb.ref('connecttrack/userRoles').once('value').then(sn => { ctUserRoles = sn.val() || {}; renderPasswordHelp(); }).catch(() => {});
+  fbDb.ref('connecttrack/passwordHelp').on('value', snap => {
+    pwHelp = snap.val() || {};
+    const ids = Object.keys(pwHelp);
+    if (pwHelpSeen) {
+      const fresh = ids.filter(id => !pwHelpSeen.has(id));
+      if (fresh.length) showToast('🔑', 'Password help needed', fresh.map(id => pwHelp[id].username).join(', ') + ' forgot their password');
+    }
+    pwHelpSeen = new Set(ids);
+    renderPasswordHelp();
+    if (document.getElementById('page-nudges')?.classList.contains('active')) renderNudgesPage();
+    updateBellDots && updateBellDots();
+  }, () => { pwHelpListening = false; });
+}
+function pwHelpList() {
+  return Object.entries(pwHelp).map(([id, r]) => {
+    const user = String(r.username || '').toLowerCase();
+    const key = ctEmailKey(user + '@petra.ct');
+    const role = (ctUserRoles[key] || {}).role || (CT_ROLE_MAP[user + '@petra.ct'] || {}).role;
+    const name = (ctUserRoles[key] || {}).name || (CT_ROLE_MAP[user + '@petra.ct'] || {}).name || user;
+    return { id, user, key, role, name, at: r.at, known: !!role };
+  }).sort((a, b) => (+b.at || 0) - (+a.at || 0));
+}
+async function renderPasswordHelp() {
+  const el = document.getElementById('pwHelpBox');
+  if (!el) return;
+  const list = pwHelpList();
+  if (!list.length) { el.innerHTML = ''; return; }
+  if (!Object.keys(ctPasswords).length) { try { ctPasswords = await loadPasswords(); } catch (e) {} }
+  el.innerHTML = `<div style="border:1px solid #FDE68A;background:#FFFBEB;border-radius:12px;padding:12px 14px;margin-bottom:14px">
+    <div style="font-size:13px;font-weight:700;color:#92400E;margin-bottom:6px">Forgot password · ${list.length}</div>
+    ${list.map(r => `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #FDE68A;font-size:12px">
+      <div style="flex:1;min-width:140px"><b>${r.name}</b> <span style="color:var(--mid)">(${r.user}) · ${typeof r.at === 'number' ? timeAgo(new Date(r.at).toISOString()) : ''}</span>${r.known ? '' : '<div style="color:#B91C1C">No login with this username</div>'}</div>
+      ${r.known && ctPasswords[r.key] && canSeePasswordOf(r.role) ? `<button class="btn btn-outline" style="font-size:11px;padding:5px 10px" data-key="${r.key}" data-user="${r.user}" data-name="${String(r.name).replace(/"/g, '')}" onclick="copyLogin(this)">Copy login details</button>` : r.known && canSeePasswordOf(r.role) ? '<span style="color:var(--mid)">Password not saved: use Reset password below</span>' : ''}
+      <button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="fbDb.ref('connecttrack/passwordHelp/${r.id}').remove()">Done</button></div>`).join('')}
+  </div>`;
+}
+
 function genTempPassword() {
   const words = ['grace','light','faith','hope','peace','joy','zion','shalom','glory','mercy'];
   return words[Math.floor(Math.random()*words.length)] + (Math.floor(Math.random()*9000)+1000);
@@ -3751,6 +3932,7 @@ function openLoginsModal() {
   fbPaused = true;
   document.getElementById('loginsModalOverlay').classList.add('open');
   refreshLoginsList();
+  setupPasswordHelpListener();
 }
 function closeLoginsModal() {
   document.getElementById('loginsModalOverlay').classList.remove('open');
@@ -3759,8 +3941,11 @@ function closeLoginsModal() {
 function refreshLoginsList() {
   const el = document.getElementById('loginsList');
   el.innerHTML = '<div style="font-size:12px;color:var(--mid)">Loading…</div>';
-  fbDb.ref('connecttrack/userRoles').once('value').then(snap => {
+  fbDb.ref('connecttrack/userRoles').once('value').then(async snap => {
     ctUserRoles = snap.val() || {};
+    try { ctPasswords = await loadPasswords(); } catch (e) { ctPasswords = {}; }
+    if (!document.getElementById('pwHelpBox')) el.insertAdjacentHTML('beforebegin', '<div id="pwHelpBox"></div>');
+    renderPasswordHelp();
     const rows = {};
     Object.entries(CT_ROLE_MAP).forEach(([email, m]) => { rows[ctEmailKey(email)] = { email, name:m.name, role:m.role, active:true, builtIn:true }; });
     Object.entries(ctUserRoles).forEach(([k, r]) => { rows[k] = { ...(rows[k]||{}), ...r }; });
@@ -3772,16 +3957,21 @@ function refreshLoginsList() {
       const isMe = String(r.email).toLowerCase() === me;
       const canToggle = !isMe && (currentRole === 'admin' || ['team-member','pastor'].includes(r.role));
       const on = r.active !== false;
-      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #F5EFE5;${on?'':'opacity:.55'}">
-        <div style="flex:1;min-width:0">
+      return `<div class="lg-row" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #F5EFE5;${on?'':'opacity:.55'}">
+        <div class="lg-info" style="flex:1;min-width:0">
           <div style="font-size:13px;font-weight:600;color:var(--deep)">${r.name||user}${isMe?' <span style="font-size:10px;color:var(--mid)">(you)</span>':''}</div>
           <div style="font-size:11px;color:var(--mid)">Username: <b>${user}</b> · ${ROLE_LABELS[r.role]||r.role}${r.createdBy?' · added by '+r.createdBy:''}</div>
+          ${canSeePasswordOf(r.role) ? (ctPasswords[k]
+            ? `<div style="font-size:11px;color:var(--ink);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">Password: <span id="pw_${k}" data-shown="0" style="font-family:monospace;font-size:12px;font-weight:700">••••••••</span>
+                <button class="nz-link" style="font-size:11px" data-key="${k}" onclick="togglePw(this)">Show</button>
+                <button class="nz-link" style="font-size:11px" data-key="${k}" data-user="${user}" data-name="${String(r.name||user).replace(/"/g,'')}" onclick="copyLogin(this)">Copy login details</button></div>`
+            : `<div style="font-size:11px;color:var(--mid);margin-top:4px">Password not saved · tap <b>Reset password</b> to set one you can see</div>`) : ''}
         </div>
         <span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;${on?'background:#DCFCE7;color:#166534':'background:#F3F4F6;color:#6B7280'}">${on?'Active':'Switched off'}</span>
         ${canToggle&&on?`<button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="resetPassword('${k}','${(r.name||user).replace(/'/g,"\\'")}','${r.email}')">Reset password</button>`:''}
         ${canToggle?`<button class="btn btn-outline" style="font-size:11px;padding:5px 10px" onclick="setLoginActive('${k}',${!on})">${on?'Switch off':'Switch on'}</button>`:'<span style="width:84px"></span>'}
       </div>`;
-    }).join('') + '</div>';
+    }).join('') + '</div>' + (currentRole === 'admin' && ctSecretsOk === false ? '<div style="font-size:11px;color:#B45309;margin-top:8px">Passwords are stored where every team member can read them until the updated Firebase rules are published.</div>' : '');
   }).catch(err => { el.innerHTML = `<div style="font-size:12px;color:#DC2626">Could not load logins: ${err.message}</div>`; });
 }
 function setLoginActive(key, active) {
@@ -3807,8 +3997,7 @@ async function resetPassword(key, name, email) {
     const sec = firebase.apps.find(a => a.name === 'ct-account-maker') || firebase.initializeApp(firebaseConfig, 'ct-account-maker');
 
     // Step 1: Try to sign in with stored temp password to get a user object for deletion
-    const snap = await fbDb.ref('connecttrack/userRoles/' + key + '/tempPassword').once('value');
-    const oldPass = snap.val();
+    const oldPass = ctPasswords[key] || (await fbDb.ref('connecttrack/userRoles/' + key + '/tempPassword').once('value')).val();
     let deleted = false;
     if (oldPass) {
       try {
@@ -3829,7 +4018,7 @@ async function resetPassword(key, name, email) {
         await sec.auth().signOut();
       } catch(e) {
         if (e.code === 'auth/email-already-in-use') {
-          return fail(`ConnectTrack can't reset ${name}'s password automatically because they changed it and no stored credentials remain. Ask them to use the "Forgot password?" option on the login screen, or switch off their login and create a new one with a fresh username — their profile and all their data will stay exactly as is.`);
+          return fail(`ConnectTrack doesn't know ${name}'s current password, because this login was made before passwords were saved, so it can't reset it on its own. <b>One-time fix (Admin):</b> in the Firebase console open <b>Authentication → Users</b>, delete <b>${email}</b>, then tap <b>Reset password</b> here again. A new password will be set and shown here. ${name}'s visitors, notes and history stay exactly as they are.`);
         }
         throw e;
       }
@@ -3840,8 +4029,11 @@ async function resetPassword(key, name, email) {
     }
 
     // Step 3: Update stored temp password in DB
-    await fbDb.ref('connecttrack/userRoles/' + key).update({ tempPassword: newPass, passwordResetBy: currentUser, passwordResetAt: new Date().toISOString() });
+    await fbDb.ref('connecttrack/userRoles/' + key).update({ passwordResetBy: currentUser, passwordResetAt: new Date().toISOString() });
+    await savePassword(key, newPass);
+    ctPasswords[key] = newPass;
     addAudit('🔑', 'Password Reset', `${name} (${user})`);
+    setTimeout(refreshLoginsList, 50);
     const msg = `Hi ${name.split(' ')[0]}, your ConnectTrack password has been reset.\nLink: ${location.origin}\nUsername: ${user}\nNew password: ${newPass}`;
     resultEl.innerHTML = `<div style="border:1px solid #BBF7D0;background:#F0FDF4;border-radius:10px;padding:12px;font-size:12px;line-height:1.6;color:#166534">
       <b>Password reset for ${name}.</b><br>
@@ -3875,7 +4067,8 @@ async function createLogin() {
     try { await sec.auth().createUserWithEmailAndPassword(email, pass); }
     catch (e) { if (e.code === 'auth/email-already-in-use') existed = true; else throw e; }
     await sec.auth().signOut();
-    await fbDb.ref('connecttrack/userRoles/' + key).set({ email, name, role, active: true, tempPassword: existed ? null : pass, createdBy: currentUser, createdAt: new Date().toISOString() });
+    await fbDb.ref('connecttrack/userRoles/' + key).set({ email, name, role, active: true, createdBy: currentUser, createdAt: new Date().toISOString() });
+    if (!existed) await savePassword(key, pass);
     let teamNote = '';
     const existingMember = teamMembers.find(m => ctPersonKey(m.name) === ctPersonKey(name));
     if (existingMember) {
@@ -3983,7 +4176,7 @@ function setupMyNotifications() {
   }, err => console.warn('Notifications not readable:', err && err.message));
 }
 function updateBellDots() {
-  const unread = nudges.filter(n => !n.read).length + myNotifs.filter(n => !n.read).length;
+  const unread = nudges.filter(n => !n.read).length + myNotifs.filter(n => !n.read).length + (canManageLogins() ? Object.keys(pwHelp).length : 0);
   ['nudgeDot', 'nudgeNavDot'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = unread ? 'block' : 'none'; });
 }
 function markMyNotifsRead() {
@@ -4061,7 +4254,7 @@ function buildTodayMessage(m, list) {
 }
 
 // ── WHAT'S NEW (Connect Head + Admin, once per release) ──
-const WHATS_NEW_VERSION = '2026-12-mylist-pastor-mobile';
+const WHATS_NEW_VERSION = '2026-12-passwords-sharing';
 function maybeShowWhatsNew() {
   if (!fbDb || !fbReady || !fbAuth || !fbAuth.currentUser) return;
   if (!['connect-head', 'admin'].includes(currentRole)) return;
@@ -4077,6 +4270,10 @@ function maybeShowWhatsNew() {
       badge: "What's new",
       title: 'What’s new in ConnectTrack',
       body: head('New this week')
+          + item('See and copy team passwords', 'In <b>Team Members → Manage Logins</b> you can now see each team member’s password (tap <b>Show</b>) and <b>Copy login details</b> to send on WhatsApp. Logins made before today show “Password not saved”: tap <b>Reset password</b> to set one you can see.')
+          + item('“Forgot password?” on the sign-in page', 'Team members who forget their password can tap <b>Forgot password?</b>. You’ll get a notification and see their request at the top of <b>Manage Logins</b> and under <b>Nudges → Password help</b>.')
+          + item('Fair sharing of visitors', 'New visitors are now given to the caller with the fewest visitors in the last 30 days, so nobody is overloaded. Use <b>Team Members → Share out visitors</b> to share out anyone without a caller. To stop someone getting new visitors for a while (e.g. travelling), edit them and choose <b>Paused</b>.')
+          + item('Assimilation for callers', 'Callers can now open the <b>Assimilation</b> page. It starts on their own visitors.')
           + item('Visitor records are up to date', 'All first and second timers from the Google Form sheet, up to the <b>Wednesday, December 2</b> service, are now in ConnectTrack: 41 new visitors plus extra visits and call notes for people already here. Nothing the team had entered was changed.')
           + item('“My list” for callers', 'When callers sign in they now go straight to <b>My list</b>: only their own visitors, with <b>Call</b> and <b>WhatsApp</b> buttons (a welcome message is filled in for them) and one tap to log <b>Reached · No answer · Texted · Wrong number</b>. “No answer” brings the person back after 2 days. Their menu is shorter too: My list, Register Visitor, All Records and Nudges. <b>Please check</b> that each caller’s login is linked to their name under Team Members, or My list can’t find their visitors.')
           + item('New Pastor’s View', 'A simpler overview for the pastor: this week’s first timers and returners, how many were <b>contacted within 48 hours</b>, who hasn’t been contacted, weekly trends, the visitor journey and each caller’s follow-up rate. Switch between This week, This month and This year, and tap any number to see the names.')
@@ -4193,7 +4390,7 @@ function openMemberModal(id) {
   activeMemberId = id;
   const col = avColor(m.name);
   const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':'Both Groups';
+  const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
   document.getElementById('mpModalTitle').textContent = m.name;
   document.getElementById('mpModalSub').textContent = m.role + (m.phone ? ' · ' + m.phone : '');
   renderMemberModalBody(m, col, ini, badgeTxt);
@@ -4545,6 +4742,8 @@ function saveVisitor(e) {
     date:    new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
     dateRaw: new Date().toISOString()
   };
+  const autoCaller = pickCallerFor(visitType === 'second' ? 'second' : 'first');
+  if (autoCaller) v.assignedMemberIds = [autoCaller.id];
   visitors.unshift(v);
   fbSave('visitors', visitors);
   const typeLabel = visitType==='special' ? programType==='openheaven'?'Open Heaven':programType==='eirene'?'Eirene Sisters':'Special Program' : visitType==='first'?'First Timer':'Second Timer';
@@ -5643,7 +5842,7 @@ function applyRoleRestrictions() {
   document.querySelectorAll('.nav-item').forEach(btn => {
     const text = btn.textContent.trim();
     // Callers get a short menu: My list, Nudges, All Records, Register Visitor
-    if (isTeamMember && !['My list','Nudges','All Records','Register Visitor'].includes(text)) btn.style.display='none';
+    if (isTeamMember && !['My list','Nudges','All Records','Register Visitor','Assimilation'].includes(text)) btn.style.display='none';
     if (isPastor && ['Register Visitor','Team Members','Follow-ups'].includes(text)) btn.style.display='none';
   });
   const imp = document.getElementById('importSheetBtn'); if (imp) imp.style.display = isTeamMember ? 'none' : '';
@@ -5884,6 +6083,7 @@ function buildNudgeGroups() {
     .map(t => ({ t, v: visitors.find(x => x.id === t.visitorId) })).sort((a, b) => String(a.t.due).localeCompare(b.t.due));
   const reminders = nudges.filter(n => n.type === 'reminder');
   const groups = [
+    { key: 'pwhelp', label: 'Password help', n: pwHelpList().length, items: pwHelpList(), hide: !canManageLogins() || !pwHelpList().length },
     { key: 'uncontacted', label: 'Not contacted yet', n: uncontacted.length, items: uncontacted },
     { key: 'assigned', label: 'Assigned to me', n: myNotifs.filter(x => !x.read).length || myNotifs.length, items: myNotifs, hide: !me },
     { key: 'birthdays', label: 'Birthdays', n: birthdays.length, items: birthdays },
@@ -6030,6 +6230,8 @@ function mlLog(visitorId, outcome) {
 }
 
 const NZ_RENDER = {
+  pwhelp: r => nzRow('🔑', '#FFFBEB', '#92400E', `<div class="nudge-title">${r.name} forgot their password</div>`, `Username: ${r.user}${typeof r.at === 'number' ? ' · ' + timeAgo(new Date(r.at).toISOString()) : ''}`,
+    `<div style="margin-top:6px"><button class="nz-link" onclick="showPage('team',document.querySelector('.nav-item[onclick*=team]'));setTimeout(openLoginsModal,200)">Open Manage Logins →</button></div>`, true),
   uncontacted: x => {
     const v = x.v, [lab, bg, col] = nzVisitLabel(v);
     const svc = v.serviceDay === 'wednesday' ? 'Wednesday' : v.serviceDay === 'sunday' ? 'Sunday' : 'Service';
@@ -6054,6 +6256,7 @@ const NZ_RENDER = {
   reminders: n => nzRow(n.icon || 'R', n.bg || 'var(--soft)', 'var(--mid)', `<div class="nudge-title">${n.title}</div>`, n.detail, '', !n.read),
 };
 const NZ_SUB = {
+  pwhelp: () => 'Team members who tapped “Forgot password?” on the sign-in page',
   uncontacted: m => m ? 'Your visitors from the last 14 days with no call or text logged since their visit' : 'Visitors from the last 14 days with no call or text logged since their visit',
   assigned: () => 'New assignments, newest first',
   birthdays: () => 'Visitors with a birthday in the next 7 days',
@@ -6061,6 +6264,7 @@ const NZ_SUB = {
   reminders: () => 'Service-day call reminders',
 };
 const NZ_EMPTY = {
+  pwhelp: 'No password requests.',
   uncontacted: 'Everyone who visited in the last 14 days has been contacted. 🎉',
   assigned: 'Nothing assigned to you yet. New assignments will show up here.',
   birthdays: 'No birthdays in the next 7 days.',
@@ -6571,6 +6775,8 @@ function renderAssimilationPage(fromLoad) {
       opt.value = m.id; opt.textContent = m.name;
       mSel.appendChild(opt);
     });
+    const me = myMember();
+    if (currentRole === 'team-member' && me) mSel.value = me.id;   // callers start on their own visitors
   }
 
   const filterMember = parseInt(document.getElementById('assimFilterMember')?.value||'0')||0;
@@ -6684,6 +6890,7 @@ function renderTeamPage() {
   if (!el) return;
   if (sub) sub.textContent = `${teamMembers.length} member${teamMembers.length!==1?'s':''} in the follow-up team`;
   const mlb = document.getElementById('manageLoginsBtn'); if (mlb) mlb.style.display = canManageLogins() ? 'flex' : 'none';
+  const sob = document.getElementById('shareOutBtn'); if (sob) sob.style.display = canManageLogins() ? 'flex' : 'none';
   let banner = document.getElementById('teamUpdateBanner');
   if (!banner) { banner = document.createElement('div'); banner.id = 'teamUpdateBanner'; el.parentNode.insertBefore(banner, el); }
   banner.innerHTML = teamUpdateBannerHtml();
@@ -6710,7 +6917,7 @@ function renderTeamPage() {
       const logs = contactLogs.filter(l=>l.memberId===m.id && assignedIds.has(l.visitorId));
       const calls = logs.filter(l=>l.type==='call').length;
       const texts = logs.filter(l=>l.type==='text').length;
-      const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':'Both';
+      const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both';
       const badgeCls = m.assign==='first'?'tm-first':m.assign==='second'?'tm-second':'tm-both';
       const contactedCount = assigned.filter(v=>contactedIds2.has(v.id)).length;
       const pct = assigned.length ? Math.round(contactedCount/assigned.length*100) : 0;
