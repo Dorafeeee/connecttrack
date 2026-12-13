@@ -2847,6 +2847,16 @@ function populateDashYears() {
 
 // ── HELPERS ──
 
+// ── CONTACTED = contacted since their latest visit ──
+// Each visit gets its own call: someone called after their first visit needs calling again when they come back.
+function contactedSinceLatestVisit() {
+  const lastLog = {};
+  contactLogs.forEach(l => { if (!l) return; const d = String(l.date||'').slice(0,10); if (d && (!lastLog[l.visitorId] || d > lastLog[l.visitorId])) lastLog[l.visitorId] = d; });
+  const set = new Set();
+  visitors.forEach(v => { if (v && lastLog[v.id] && lastLog[v.id] >= vLastDay(v)) set.add(v.id); });
+  return set;
+}
+
 // ── VISIT DATES ──
 // A visitor's first visit stays in date/dateRaw; their latest visit is lastVisitDate (or secondVisitDate).
 function ctLocalDay(d) { return d && !isNaN(d) ? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') : ''; }
@@ -2960,9 +2970,9 @@ function renderDashboard() {
   const workers = data.filter(v=>v.isWorker);
   const total   = data.length;
   const returnRate = total>0 ? Math.round(second.length/total*100) : 0;
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   const contacted = data.filter(v=>contactedIds.has(v.id)).length;
-  const uncontactedFirst = first.filter(v=>!contactedIds.has(v.id));
+  const uncontactedFirst = data.filter(v=>!v.isWorker && !contactedIds.has(v.id) && (Date.now()-new Date(vLastDay(v)+'T12:00:00'))<=30*864e5);  // first & second timers from the last 30 days not called since their latest visit
 
   // ── GREETING (always render first) ──
   renderDashGreeting(data, uncontactedFirst, total);
@@ -2977,8 +2987,8 @@ function renderDashboard() {
       detail='Some visitors are waiting to hear from your team — act now to keep them engaged.';
       action='View follow-ups →'; actionFn="showPage('followups',document.querySelector('.nav-item[onclick*=followups]'))";
     } else if (uncontactedFirst.length > 10) {
-      headline=`${uncontactedFirst.length} first timers haven't been contacted yet`;
-      detail='Reach out while the experience is still fresh — the first call makes the biggest difference.';
+      headline=`${uncontactedFirst.length} visitors haven't been contacted since their latest visit`;
+      detail='First and second timers from the last 30 days. Each visit gets its own call: reach out while the experience is still fresh.';
       action='View uncontacted →'; actionFn="filterRec('uncontacted',document.getElementById('uncontactedFilterBtn'));showPage('records',document.querySelector('.nav-item[onclick*=records]'))";
     } else if (returnRate>0) {
       headline=`${returnRate}% of visitors are coming back`;
@@ -3472,7 +3482,7 @@ function renderDashboard() {
 function renderRecordsTable() {
   let data = [...visitors];
   const q = document.getElementById('recSearch')?.value||'';
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   if (currentFilter==='first')       data = data.filter(v=>v.visitType==='first');
   if (currentFilter==='second')      data = data.filter(v=>v.visitType==='second');
   if (currentFilter==='family')      data = data.filter(v=>v.source==='family');
@@ -3529,7 +3539,7 @@ function renderRecordsTable() {
       const svcBadge = svcLabel ? `<span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;background:${svcLabel==='Sun'?'rgba(212,160,23,.12)':'rgba(109,40,217,.1)'};color:${svcColor};margin-left:4px">${svcLabel}</span>` : '';
       const assignedNames = (v.assignedMemberIds||[]).map(id=>teamMembers.find(m=>m.id===id)?.name.split(' ').slice(-1)[0]).filter(Boolean);
       const assignedDisplay = assignedNames.length ? assignedNames : (v.formerAssignees||[]).length ? v.formerAssignees.map(n=>n.split(' ')[0]+' (former)') : (v.assignedCallerName ? [v.assignedCallerName.split(' ')[0]] : []);
-      const isUncontactedRow = v.visitType==='first' && !contactedIds.has(v.id);
+      const isUncontactedRow = !contactedIds.has(v.id) && !v.isWorker;
       const rowStyle = (isUncontactedRow && isUncontacted) || isAtRisk ? 'background:rgba(220,38,38,.04);border-left:3px solid #DC2626' : '';
       const contactCell = vLogs.length
         ? `<div style="display:flex;flex-direction:column;gap:3px">
@@ -3541,6 +3551,7 @@ function renderRecordsTable() {
             <div style="font-size:9px;color:var(--mid);opacity:.7;display:flex;align-items:center;gap:4px">
               ${lastLog.who?`<span style="font-weight:700;color:var(--gold-dark)">${lastLog.who}</span> ·`:''} ${lastLog.dateShort}
             </div>
+            ${!contactedIds.has(v.id)?`<div style="font-size:9px;font-weight:700;color:#DC2626">Needs a call for their ${vCameBack(v)?'latest':'first'} visit</div>`:''}
           </div>`
         : isUncontactedRow
           ? `<span style="font-size:11px;font-weight:700;color:#DC2626">Never contacted</span>`
@@ -3549,7 +3560,7 @@ function renderRecordsTable() {
         <td><div style="display:flex;align-items:center;gap:9px">
           <div style="width:30px;height:30px;border-radius:9px;background:${isUncontactedRow&&isUncontacted?'rgba(220,38,38,.12)':avColor(v.firstName)+'22'};color:${isUncontactedRow&&isUncontacted?'#DC2626':avColor(v.firstName)};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${initials(v)}</div>
           <div><div style="font-weight:600;${isUncontactedRow&&isUncontacted?'color:#DC2626':''}">${v.firstName} ${v.lastName}</div>
-          ${isUncontactedRow&&isUncontacted?'<div style="font-size:9px;font-weight:700;color:#DC2626">⚠ Not contacted</div>':''}</div>
+          ${isUncontactedRow&&isUncontacted?`<div style="font-size:9px;font-weight:700;color:#DC2626">⚠ ${vCameBack(v)?'Not contacted since they came back':'Not contacted'}</div>`:''}</div>
         </div></td>
         <td style="font-size:11px">${v.phone}</td>
         <td style="font-size:11px;color:var(--mid)">${v.email||'—'}</td>
@@ -4295,7 +4306,7 @@ function waNumber(phone) {
 const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 function buildTodayReminderData() {
   const today = lagosToday();
-  const contactedIds = new Set(contactLogs.map(l => l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   return teamMembers.map(m => {
     const list = visitors.filter(v => (v.assignedMemberIds || []).includes(m.id) && v.assignedAt && v.assignedAt[m.id] &&
       new Date(v.assignedAt[m.id]).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) === today && !contactedIds.has(v.id));
@@ -4669,6 +4680,7 @@ function openVisitorModal(id) {
     </div>
     <div class="vm-log-section">
       <div class="md-label" style="margin-bottom:10px">Log a Contact</div>
+      ${!contactedSinceLatestVisit().has(v.id) && contactLogs.some(l=>l.visitorId===v.id) ? `<div style="font-size:12px;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:8px 10px;margin-bottom:10px">${v.firstName} came back on <b>${vLastLabel(v)}</b> and hasn't been called since. Log this visit's call below.</div>` : ''}
       <div class="vm-log-actions">
         <button class="vm-log-btn call-btn" onclick="logContactFromModal(${v.id},'call')">
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 1.5h2.5l1 2.5-1.5 1c.7 1.4 1.6 2.3 3 3l1-1.5 2.5 1V11C6.5 11 1 5.5 2 1.5z" fill="currentColor" opacity=".8"/></svg>
@@ -6083,7 +6095,7 @@ function checkNudges() {
   });
 
   // 2. Uncontacted first timers from the LAST 14 DAYS only (recent & actionable)
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   visitors.forEach(v => {
     const last = vLastDay(v);
     if (!last) return;
@@ -6123,20 +6135,20 @@ function checkNudges() {
   const sunNudgeId = 'sun-call-reminder-' + now.toISOString().slice(0,10);
   const wedNudgeId = 'wed-call-reminder-' + now.toISOString().slice(0,10);
   if (dayOfWeek === 0 && hour >= 9) {
-    const uncontacted = visitors.filter(v=>v.visitType==='first' && !contactedIds.has(v.id) && v.serviceDay==='sunday');
+    const uncontacted = visitors.filter(v=>!contactedIds.has(v.id) && new Date(vLastDay(v)+'T12:00:00').getDay()===0 && (now-new Date(vLastDay(v)+'T12:00:00'))<=7*864e5);
     if (uncontacted.length) {
       generated.push({ id: sunNudgeId, type:'reminder', icon:'S', bg:'rgba(212,160,23,.1)',
         title:'Sunday call reminder',
-        detail:`${uncontacted.length} Sunday first timer${uncontacted.length===1?'':' s'} haven't been contacted. Please call before 5pm today.`,
+        detail:`${uncontacted.length} Sunday visitor${uncontacted.length===1?'':'s'} (first and second timers) haven't been contacted yet. Please call before 5pm today.`,
         time: now.toISOString(), read:false });
     }
   }
   if (dayOfWeek === 3 && hour >= 9) {
-    const uncontacted = visitors.filter(v=>v.visitType==='first' && !contactedIds.has(v.id) && v.serviceDay==='wednesday');
+    const uncontacted = visitors.filter(v=>!contactedIds.has(v.id) && new Date(vLastDay(v)+'T12:00:00').getDay()===3 && (now-new Date(vLastDay(v)+'T12:00:00'))<=7*864e5);
     if (uncontacted.length) {
       generated.push({ id: wedNudgeId, type:'reminder', icon:'W', bg:'rgba(109,40,217,.08)',
         title:'Wednesday call reminder',
-        detail:`${uncontacted.length} Wednesday first timer${uncontacted.length===1?'':' s'} haven't been contacted. Please call before 5pm today.`,
+        detail:`${uncontacted.length} Wednesday visitor${uncontacted.length===1?'':'s'} (first and second timers) haven't been contacted yet. Please call before 5pm today.`,
         time: now.toISOString(), read:false });
     }
   }
@@ -6515,7 +6527,7 @@ function renderMemberPanel() {
   if (!el) return;
 
   const yearFilter = parseInt(document.getElementById('mpYearFilter')?.value||'0')||0;
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   const mLogs = contactLogs.filter(l=>l.memberId===m.id);
 
   let assigned = getAssignedVisitors(m);
@@ -6572,7 +6584,7 @@ function renderMemberPanel() {
           ${lastLog ? `<div style="font-size:10px;color:var(--muted);font-style:italic;margin-top:2px">"${lastLog.comment?.slice(0,50)||'No comment'}"</div>` : ''}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0">
-          <span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;background:${isContacted?'#F0FDF4':'#FEF2F2'};color:${isContacted?'#059669':'#DC2626'}">${isContacted?'Contacted':'Not contacted'}</span>
+          <span style="font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;background:${isContacted?'#F0FDF4':'#FEF2F2'};color:${isContacted?'#059669':'#DC2626'}">${isContacted?'Contacted':(vLogs.length&&vCameBack(v)?'Call again: came back':'Not contacted')}</span>
           <div style="display:flex;gap:4px">
             <button style="font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--soft);cursor:pointer" onclick="event.stopPropagation();logContact(${m.id},${v.id},'call')">Call</button>
             <button style="font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid var(--border);background:var(--soft);cursor:pointer" onclick="event.stopPropagation();logContact(${m.id},${v.id},'text')">Text</button>
@@ -6672,7 +6684,7 @@ function clearAdvSearch() {
 
 function buildReminderData() {
   // For each team member, find visitors assigned to them who have no contact log
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   return teamMembers.map(m => {
     const assigned = getAssignedVisitors(m);
     const uncontacted = assigned.filter(v => !contactedIds.has(v.id));
@@ -6777,7 +6789,7 @@ async function sendOneEmail(memberId) {
   if (!sid || !tid) { showToast('!','Not configured','Save your EmailJS config first'); return; }
   const m = teamMembers.find(x=>x.id===memberId);
   if (!m || !m.phone) { showToast('!','No email','No email on record for this team member'); return; }
-  const contactedIds = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds = contactedSinceLatestVisit();
   const uncontacted = getAssignedVisitors(m).filter(v=>!contactedIds.has(v.id));
   if (!uncontacted.length) { showToast('✓','Already done',`${m.name} has no uncontacted visitors`); return; }
   try {
