@@ -2567,8 +2567,8 @@ function loadDataFromFirebase() {
       return Object.keys(val).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>val[k]).filter(Boolean);
     }
 
-    visitors    = toArr(d.visitors);
-    teamMembers = toArr(d.teamMembers);
+    visitors    = normalizeVisitorAssign(toArr(d.visitors));
+    teamMembers = normalizeMemberIds(toArr(d.teamMembers));
     contactLogs = toArr(d.contactLogs);
     auditLog    = toArr(d.auditLog);
     tasks       = toArr(d.tasks);
@@ -2604,7 +2604,7 @@ function setupRealtimeListeners() {
   fbDb.ref('connecttrack/visitors').on('value', snap => {
     const v = snap.val();
     if (v && fbReady && !fbPaused) {
-      visitors = Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean);
+      visitors = normalizeVisitorAssign(Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean));
       _assignSnap = snapAssignments(visitors);
       refreshAll();
     }
@@ -2626,7 +2626,7 @@ function setupRealtimeListeners() {
   fbDb.ref('connecttrack/teamMembers').on('value', snap => {
     const v = snap.val();
     if (v && fbReady && !fbPaused) {
-      teamMembers = Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean);
+      teamMembers = normalizeMemberIds(Array.isArray(v) ? v.filter(Boolean) : Object.keys(v).sort((a,b)=>parseInt(a)-parseInt(b)).map(k=>v[k]).filter(Boolean));
       renderTeamPage();
       setupMyNotifications();
     }
@@ -3646,8 +3646,9 @@ function addTeamMember(e) {
 }
 
 function deleteTeamMember(id) {
-  const m = teamMembers.find(x=>x.id===id);
+  const m = findMember(id);
   if (!m) return;
+  id = m.id;
   if (!confirm(`Remove ${m.name} from the team?\n\nVisitors they were assigned to will still show "${m.name}" as their former caller, and their call logs stay.`)) return;
   const n = retireTeamMembers([id]);
   addAudit('U×','Team Member Removed',`${m.name} was removed from the team — ${n} visitor record${n!==1?'s':''} keep them as former caller`);
@@ -4453,9 +4454,9 @@ function getAssignedVisitors(m) {
 }
 
 function openMemberModal(id) {
-  const m = teamMembers.find(x=>x.id===id);
+  const m = findMember(id);
   if (!m) return;
-  activeMemberId = id;
+  activeMemberId = m.id;
   const col = avColor(m.name);
   const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
   const badgeTxt = m.loginOff?'Login off':m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
@@ -4802,6 +4803,11 @@ function regPhoneHint() {
     el.innerHTML = `This number is already on file for <b>${others.map(nm).join(', ')}</b>. If this is the same person, type their name as it is on file; otherwise they'll be saved as a separate person (e.g. a family member).`;
   } else { el.style.display = 'none'; el.innerHTML = ''; }
 }
+// Team member ids are numbers; one saved as text ("1765…") is turned back into a number so every lookup matches
+const ctNumId = x => (typeof x === 'string' && /^\d+$/.test(x)) ? Number(x) : x;
+function normalizeMemberIds(list) { (list || []).forEach(m => { if (m) m.id = ctNumId(m.id); }); return list; }
+function normalizeVisitorAssign(list) { (list || []).forEach(v => { if (v && Array.isArray(v.assignedMemberIds)) v.assignedMemberIds = v.assignedMemberIds.map(ctNumId); }); return list; }
+function findMember(id) { return teamMembers.find(x => x && (x.id === id || String(x.id) === String(id))) || null; }
 function callerStillAvailable(id) { const m = teamMembers.find(x => x.id === id); return !!m && m.assign !== 'paused' && !m.loginOff; }
 
 function saveVisitor(e) {
@@ -5903,8 +5909,9 @@ function renderAttendancePage() {
 // ── ANALYTICS ──
 // ── ASSIGN VISITOR MODAL (from team page) ──
 function openAssignVisitorModal(memberId) {
-  const m = teamMembers.find(x=>x.id===memberId);
+  const m = findMember(memberId);
   if (!m) return;
+  memberId = m.id;
   document.getElementById('avModalTitle').textContent = `Assign Visitors to ${m.name.split(' ')[0]}`;
   document.getElementById('avModalSub').textContent = `${m.role} — tap visitors to assign or unassign`;
   const body = document.getElementById('avModalBody');
@@ -6491,9 +6498,9 @@ function initSidebar() {
 
 // ── MEMBER SIDE PANEL ──
 function openMemberPanel(id) {
-  const m = teamMembers.find(x=>x.id===id);
-  if (!m) return;
-  activeMemberId = id;
+  const m = findMember(id);
+  if (!m) { showToast('!', 'Could not open this team member', 'Please refresh the page and try again'); return; }
+  activeMemberId = m.id;
   fbPaused = true;
 
   const col = avColor(m.name);
@@ -6524,6 +6531,14 @@ function closeMemberPanel() {
 }
 
 function renderMemberPanel() {
+  try { renderMemberPanelInner(); }
+  catch (e) {
+    console.error('Member panel error', e);
+    const el = document.getElementById('memberPanelContent');
+    if (el) el.innerHTML = `<div style="padding:20px;font-size:13px;color:#B91C1C">Something went wrong showing this team member. Please send this to the admin: <code style="display:block;margin-top:8px;font-size:11px;color:var(--ink)">${String(e && e.message || e).replace(/</g,'&lt;')}</code></div>`;
+  }
+}
+function renderMemberPanelInner() {
   const m = teamMembers.find(x=>x.id===activeMemberId);
   if (!m) return;
   const el = document.getElementById('memberPanelContent');
@@ -7052,7 +7067,7 @@ function renderTeamPage() {
       const pct = assigned.length ? Math.round(contactedCount/assigned.length*100) : 0;
       const pips = assigned.slice(0,10).map(v=>
         `<div class="tm-tile-pip ${contactedIds2.has(v.id)?'contacted':''}"></div>`).join('');
-      return `<div class="tm-tile" onclick="openMemberPanel(${m.id})">
+      return `<div class="tm-tile" onclick="openMemberPanel('${m.id}')">
         <div class="tm-tile-top">
           <div class="tm-tile-av" style="background:${col}22;color:${col}">${ini}</div>
           <div class="tm-tile-name">${m.name}</div>
@@ -7069,8 +7084,8 @@ function renderTeamPage() {
             <div class="tm-tile-progress">${pips}</div>
           </div>
           <div style="display:flex;gap:5px">
-            <button class="btn btn-outline" style="padding:4px 10px;font-size:10px" onclick="event.stopPropagation();openAssignVisitorModal(${m.id})">Assign</button>
-            <button class="tm-del" onclick="event.stopPropagation();deleteTeamMember(${m.id})" title="Remove"><svg width="12" height="12" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+            <button class="btn btn-outline" style="padding:4px 10px;font-size:10px" onclick="event.stopPropagation();openAssignVisitorModal('${m.id}')">Assign</button>
+            <button class="tm-del" onclick="event.stopPropagation();deleteTeamMember('${m.id}')" title="Remove"><svg width="12" height="12" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
           </div>
         </div>
       </div>`;
