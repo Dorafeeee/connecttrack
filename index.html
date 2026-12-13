@@ -286,7 +286,7 @@ textarea{resize:vertical;min-height:80px}
 .btn-submit:hover{background:var(--gold-dark);color:white;transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,168,76,.3)}
 
 /* ── TEAM MANAGEMENT MODAL ── */
-.modal-overlay{position:fixed;inset:0;background:rgba(26,18,7,.5);backdrop-filter:blur(4px);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay{position:fixed;inset:0;background:rgba(26,18,7,.5);backdrop-filter:blur(4px);z-index:350;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.open{display:flex}
 .modal{background:var(--white);border-radius:18px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.18);animation:mIn .25s cubic-bezier(.17,.89,.32,1.25);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
 @keyframes mIn{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
@@ -2516,7 +2516,10 @@ function timeAgo(date) {
 function fbSave(key, data) {
   if (!fbReady || !fbDb) return;
   if (key === 'visitors' && Array.isArray(data)) noteNewAssignments(data);
-  fbDb.ref('connecttrack/' + key).set(data).catch(e => console.warn('Firebase write error:', e));
+  const label = { teamMembers: 'team member changes', visitors: 'visitor changes', contactLogs: 'the call log', tasks: 'follow-ups', attendance: 'visits' }[key] || key;
+  const failed = e => { console.warn('Firebase write error:', key, e); showToast('!', `Couldn't save ${label}`, (e && e.message ? e.message : 'Check your internet connection') + ' — please try again'); };
+  try { fbDb.ref('connecttrack/' + key).set(JSON.parse(JSON.stringify(data))).catch(failed); }
+  catch (e) { failed(e); }
   if (key === 'visitors') schedulePhoneIndexSync();
 }
 
