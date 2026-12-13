@@ -1454,7 +1454,7 @@ textarea{resize:vertical;min-height:80px}
             <div class="f-group"><label>Last Name *</label><input type="text" name="lastName" placeholder="e.g. Doe" required></div>
           </div>
           <div class="f-row">
-            <div class="f-group"><label>Phone Number *</label><input type="tel" name="phone" placeholder="+234 800 000 0000" required></div>
+            <div class="f-group"><label>Phone Number *</label><input type="tel" name="phone" placeholder="+234 800 000 0000" required oninput="regPhoneHint()" onblur="regPhoneHint()"><div id="regPhoneHint" style="display:none;font-size:12px;line-height:1.5;margin-top:6px;padding:8px 10px;border-radius:8px"></div></div>
             <div class="f-group"><label>Email Address</label><input type="email" name="email" placeholder="john@email.com"></div>
           </div>
           <div class="f-row">
@@ -2648,6 +2648,7 @@ function init() {
   refreshAll();
   setupMyNotifications();
   setupPasswordHelpListener();
+  reconcileSwitchedOffLogins();
   updateMyListNav();
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
   else if (currentRole === 'pastor') showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]"));
@@ -3598,7 +3599,7 @@ function renderTeamList() {
     const col = avColor(m.name);
     const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
     const badgeCls = m.assign==='first'?'tm-first':m.assign==='second'?'tm-second':'tm-both';
-    const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
+    const badgeTxt = m.loginOff?'Login off':m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
     return `<div class="tm-card">
       <div class="tm-av" style="background:${col}22;color:${col}">${ini}</div>
       <div class="tm-info">
@@ -3626,7 +3627,7 @@ function addTeamMember(e) {
   renderTeamList();
   renderTeamPage();
   refreshAll();
-  const lbl = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
+  const lbl = m.loginOff?'Login off':m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
   showToast('✓',`${m.name} added!`,`Assigned to ${lbl}`);
 }
 
@@ -3666,7 +3667,7 @@ function callerLastAssigned(m) {
   return t;
 }
 function eligibleCallers(kind) {
-  return teamMembers.filter(m => m.assign !== 'paused' && (!m.assign || m.assign === 'both' || m.assign === kind));
+  return teamMembers.filter(m => m.assign !== 'paused' && !m.loginOff && (!m.assign || m.assign === 'both' || m.assign === kind));
 }
 function pickCallerFor(kind, extra) {
   const pool = eligibleCallers(kind);
@@ -3755,6 +3756,8 @@ function applySubmission(id, s, vis, att) {
     }   // same-day repeat: no new visit, just fill in any missing details below
     ['email','gender','ageGroup','maritalStatus','dob','address','employmentStatus','prayer','serviceExperience'].forEach(k => fill(match, k, k === 'email' ? email : s[k]));
     if (s.growthTrack === 'yes') match.growthTrack = 'yes'; else fill(match, 'growthTrack', s.growthTrack);
+    // their caller is paused or switched off → give them someone available
+    if (!sameDay && !(match.assignedMemberIds || []).some(callerStillAvailable)) { const c = pickCallerFor('second'); if (c) match.assignedMemberIds = [c.id]; }
     return { kind: sameDay ? 'duplicate' : 'return', visitor: match, day, service, attEntry: sameDay ? null : att[att.length-1] };
   }
   const caller = pickCallerFor(s.type === 'second' ? 'second' : 'first');
@@ -3996,13 +3999,42 @@ function refreshLoginsList() {
     }).join('') + '</div>' + (currentRole === 'admin' && ctSecretsOk === false ? '<div style="font-size:11px;color:#B45309;margin-top:8px">Passwords are stored where every team member can read them until the updated Firebase rules are published.</div>' : '');
   }).catch(err => { el.innerHTML = `<div style="font-size:12px;color:#DC2626">Could not load logins: ${err.message}</div>`; });
 }
+// The team member linked to a login (by login email, or by name)
+function memberForLogin(rec) {
+  const email = String(rec.email || '').toLowerCase();
+  return teamMembers.find(m => String(m.loginEmail || '').toLowerCase() === email)
+      || teamMembers.find(m => rec.name && ctPersonKey(m.name) === ctPersonKey(rec.name)) || null;
+}
+// Switched off → paused for new visitors. Switched back on → back to how they were.
+function syncMemberWithLogin(rec, active) {
+  const m = memberForLogin(rec);
+  if (!m) return false;
+  if (!active && !m.loginOff) { m.loginOff = true; m.assignBeforeOff = m.assign || 'both'; m.assign = 'paused'; return m; }
+  if (active && m.loginOff) { m.assign = m.assignBeforeOff || 'both'; delete m.loginOff; delete m.assignBeforeOff; return m; }
+  return false;
+}
+// Catch up anyone switched off before this rule existed
+function reconcileSwitchedOffLogins() {
+  if (!fbDb || !canManageLogins()) return;
+  fbDb.ref('connecttrack/userRoles').once('value').then(snap => {
+    const roles = snap.val() || {}; let changed = [];
+    Object.values(roles).forEach(r => { if (r && r.active === false) { const m = syncMemberWithLogin(r, false); if (m) changed.push(m.name); } });
+    if (changed.length) { fbSave('teamMembers', teamMembers); addAudit('⏸', 'Callers Paused', `${changed.join(', ')} paused for new visitors because their login is switched off`); if (typeof renderTeamPage === 'function') renderTeamPage(); }
+  }).catch(() => {});
+}
+
 function setLoginActive(key, active) {
   const existing = ctUserRoles[key];
   const builtInEmail = Object.keys(CT_ROLE_MAP).find(e => ctEmailKey(e) === key);
   const rec = existing || { email: builtInEmail, name: CT_ROLE_MAP[builtInEmail].name, role: CT_ROLE_MAP[builtInEmail].role, builtIn: true };
-  if (!active && !confirm(`Switch off the login for ${rec.name}? They won't be able to sign in until it's switched back on.`)) return;
+  if (!active && !confirm(`Switch off the login for ${rec.name}? They won't be able to sign in, and they won't be given any new visitors, until it's switched back on.`)) return;
   fbDb.ref('connecttrack/userRoles/' + key).set({ ...rec, active, updatedBy: currentUser, updatedAt: new Date().toISOString() })
-    .then(() => { addAudit(active?'+':'×', active?'Login Switched On':'Login Switched Off', `${rec.name} (${String(rec.email).replace('@petra.ct','')})`); refreshLoginsList(); })
+    .then(() => {
+      addAudit(active?'+':'×', active?'Login Switched On':'Login Switched Off', `${rec.name} (${String(rec.email).replace('@petra.ct','')})`);
+      const m = syncMemberWithLogin(rec, active);
+      if (m) { fbSave('teamMembers', teamMembers); showToast(active ? '▶' : '⏸', active ? `${m.name} can get new visitors again` : `${m.name} won't get new visitors`, active ? 'Their login is back on' : 'Their login is switched off, so they’re paused for new visitors'); if (typeof renderTeamPage === 'function') renderTeamPage(); }
+      refreshLoginsList();
+    })
     .catch(err => showToast('!','Could not update login', err.message));
 }
 async function resetPassword(key, name, email) {
@@ -4412,7 +4444,7 @@ function openMemberModal(id) {
   activeMemberId = id;
   const col = avColor(m.name);
   const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-  const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
+  const badgeTxt = m.loginOff?'Login off':m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both Groups';
   document.getElementById('mpModalTitle').textContent = m.name;
   document.getElementById('mpModalSub').textContent = m.role + (m.phone ? ' · ' + m.phone : '');
   renderMemberModalBody(m, col, ini, badgeTxt);
@@ -4732,6 +4764,31 @@ function onVisitTypeChange(type) {
 }
 
 // ── SAVE VISITOR ──
+// Find someone already in ConnectTrack with this phone number whose name fits (a family can share one number)
+function findReturningVisitor(phone, campus, firstName, lastName) {
+  const p10 = ctPhone10(phone);
+  if (p10.length !== 10) return { match: null, others: [] };
+  const same = visitors.filter(v => v && (v.campus || 'lekki') === campus &&
+    (ctPhone10(v.phone) === p10 || (v.otherPhones || []).some(x => ctPhone10(x) === p10)));
+  const probe = { firstName: firstName || '', lastName: lastName || '' };
+  const match = (firstName || lastName) ? same.find(v => ctNamesCompatible(v, probe)) : (same.length === 1 ? same[0] : null);
+  return { match: match || null, others: same.filter(v => v !== match) };
+}
+function regPhoneHint() {
+  const f = document.querySelector('form[onsubmit="saveVisitor(event)"]'), el = document.getElementById('regPhoneHint');
+  if (!f || !el) return;
+  const { match, others } = findReturningVisitor(f.phone.value, (f.campus && f.campus.value) || currentCampus, f.firstName.value.trim(), f.lastName.value.trim());
+  const nm = v => `${v.firstName || ''} ${v.lastName || ''}`.trim();
+  if (match) {
+    el.style.display = 'block'; el.style.background = '#ECFDF5'; el.style.color = '#065F46';
+    el.innerHTML = `<b>${nm(match)}</b> is already in ConnectTrack (first visit ${match.date || dayLong(vFirstDay(match))}). Saving will add today's visit to their record. No new record is created.`;
+  } else if (others.length) {
+    el.style.display = 'block'; el.style.background = '#FFFBEB'; el.style.color = '#92400E';
+    el.innerHTML = `This number is already on file for <b>${others.map(nm).join(', ')}</b>. If this is the same person, type their name as it is on file; otherwise they'll be saved as a separate person (e.g. a family member).`;
+  } else { el.style.display = 'none'; el.innerHTML = ''; }
+}
+function callerStillAvailable(id) { const m = teamMembers.find(x => x.id === id); return !!m && m.assign !== 'paused' && !m.loginOff; }
+
 function saveVisitor(e) {
   e.preventDefault();
   const d = new FormData(e.target);
@@ -4764,6 +4821,11 @@ function saveVisitor(e) {
     date:    new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),
     dateRaw: new Date().toISOString()
   };
+  // Already in ConnectTrack? Add today's visit to their record instead of creating a duplicate.
+  const { match } = findReturningVisitor(v.phone, v.campus, v.firstName, v.lastName);
+  if (match) { recordReturnVisit(match, v, visitType, serviceDay); e.target.reset(); regPhoneHint();
+    ['fFirstOnly','fSecondOnly','subDayOpts','subProgramOpts'].forEach(id => document.getElementById(id).classList.remove('visible'));
+    return; }
   const autoCaller = pickCallerFor(visitType === 'second' ? 'second' : 'first');
   if (autoCaller) v.assignedMemberIds = [autoCaller.id];
   visitors.unshift(v);
@@ -4778,6 +4840,34 @@ function saveVisitor(e) {
   refreshAll();
   showToast('✓',`${v.firstName} registered!`,`Saved as ${typeLabel}`);
   setTimeout(()=>showPage('dashboard',document.querySelector('.nav-item')),1200);
+}
+
+function recordReturnVisit(match, form, visitType, serviceDay) {
+  const day = ctLocalDay(new Date()), iso = day + 'T09:00:00.000Z';
+  const dateShort = new Date(day + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const name = `${match.firstName} ${match.lastName || ''}`.trim();
+  const sameDay = vFirstDay(match) === day || attendance.some(a => a && a.visitorId === match.id && String(a.date).slice(0, 10) === day);
+  if (!sameDay) {
+    attendance.push({ id: Date.now() + 1, visitorId: match.id, date: day, dateShort, service: serviceDay || 'special', campus: match.campus || 'lekki',
+      visitLabel: (match.visitCount || 1) >= 2 || match.hasReturned ? 'Returning' : 'Second Timer', formType: visitType === 'second' ? 'Second Timer' : 'First Timer', source: 'register' });
+    match.visitType = 'second'; match.hasReturned = true;
+    match.secondVisitDate = match.secondVisitDate || iso;
+    match.lastVisitDate = iso;
+    match.visitCount = (match.visitCount || 1) + 1;
+  }
+  // fill in anything that was missing; never overwrite what the team already has
+  ['email','gender','ageGroup','dob','address','city','state','prayer','serviceExperience','growthTrack'].forEach(k => { if (form[k] && !match[k]) match[k] = form[k]; });
+  if (form.growthTrack === 'yes') match.growthTrack = 'yes';
+  // keep their caller; only give them a new one if theirs is paused or switched off
+  if (!(match.assignedMemberIds || []).some(callerStillAvailable)) {
+    const c = pickCallerFor('second'); if (c) match.assignedMemberIds = [c.id];
+  }
+  fbSave('visitors', visitors);
+  if (!sameDay) fbSave('attendance', attendance);
+  addAudit('↑', 'Return Visit', `${name} came back (${sameDay ? 'already recorded today' : 'visit ' + match.visitCount}) and was added to their existing record`);
+  refreshAll();
+  showToast('↑', sameDay ? `${name} is already recorded today` : `Welcome back, ${match.firstName}!`, sameDay ? 'No new visit added' : `Today's visit was added to their existing record (visit ${match.visitCount})`);
+  setTimeout(() => openVisitorModal(match.id), 600);
 }
 
 // ── DELETE VISITOR ──
@@ -6941,7 +7031,7 @@ function renderTeamPage() {
       const logs = contactLogs.filter(l=>l.memberId===m.id && assignedIds.has(l.visitorId));
       const calls = logs.filter(l=>l.type==='call').length;
       const texts = logs.filter(l=>l.type==='text').length;
-      const badgeTxt = m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both';
+      const badgeTxt = m.loginOff?'Login off':m.assign==='first'?'First Timers':m.assign==='second'?'Second Timers':m.assign==='paused'?'Paused':'Both';
       const badgeCls = m.assign==='first'?'tm-first':m.assign==='second'?'tm-second':'tm-both';
       const contactedCount = assigned.filter(v=>contactedIds2.has(v.id)).length;
       const pct = assigned.length ? Math.round(contactedCount/assigned.length*100) : 0;
