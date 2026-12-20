@@ -122,6 +122,20 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .soon-card{max-width:420px;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:30px 32px;box-shadow:0 18px 50px rgba(15,23,42,.14)}
 .soon-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:6px 14px;margin-bottom:14px}
 .soon-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--deep);margin-bottom:8px}
+.ts-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.ts-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ts-title{font-size:14px;font-weight:700;color:var(--deep)}
+.ts-sub{font-size:11px;color:var(--mid);margin-top:2px}
+.ts-total{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--gold-dark);line-height:1;text-align:right}
+.ts-total span{display:block;font-family:inherit;font-size:10px;font-weight:600;color:var(--mid);letter-spacing:.04em}
+.ts-split{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--ink);margin:10px 0 6px}
+.ts-split span{display:inline-flex;align-items:center;gap:6px}
+.ts-split i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.ts-list{border-top:1px solid var(--border);margin-top:6px}
+.ts-row{font:inherit;width:100%;display:flex;align-items:center;gap:10px;padding:9px 0;border:none;border-bottom:1px solid #F5EFE5;background:none;text-align:left;cursor:pointer;min-height:40px}
+.ts-time{font-size:11px;font-weight:700;color:var(--mid);min-width:62px}
+.ts-name{flex:1;font-size:13px;font-weight:600;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-more{margin-top:8px}
 .ml-ov{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .ml-ov-head{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);margin-bottom:10px}
 .ml-ov-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -1410,6 +1424,7 @@ textarea{resize:vertical;min-height:80px}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px;align-items:start">
       <div class="dc" id="dashServiceSplitCard"></div>
       <div class="dc" id="dashGrowthCard"></div>
+      <div id="todaySigninsDash"></div>
       <div id="dueTodayWidget"></div>
     </div>
 
@@ -1709,6 +1724,7 @@ textarea{resize:vertical;min-height:80px}
       </div>
     </div>
     <div id="mlOverview"></div>
+    <div id="todaySigninsMl"></div>
     <div class="nz-tabs" id="mlTabs"></div>
     <div id="mlBody"></div>
   </div>
@@ -2713,6 +2729,7 @@ function applyRoleRestrictions() {
 
 function refreshAll() {
   populateDashYears();
+  renderTodaySignins();
   renderDashboard();
   renderBirthdayWidget();
   renderDueTodayWidget();
@@ -6337,6 +6354,42 @@ function mlWaText(v) {
   return `Hi ${v.firstName || 'there'}, this is ${me ? me.name.split(' ')[0] : 'the connect team'} from Petra Christian Centre, Lekki. Thank you for worshipping with us ${day}! We'd love to hear how you enjoyed the service, and if there's anything we can pray with you about. God bless you!`;
 }
 function setMlTab(k) { mlTab = k; renderMyList(); }
+// ── TODAY'S SERVICE: who has filled in the form today, with times ──
+let tsExpanded = false;
+function toggleTodaySignins() { tsExpanded = !tsExpanded; renderTodaySignins(); }
+function renderTodaySignins() {
+  const targets = ['todaySigninsDash', 'todaySigninsMl'].map(id => document.getElementById(id)).filter(Boolean);
+  if (!targets.length) return;
+  const vs = campusVisitors(), vd = buildVisitDays(), today = ctLocalDay(new Date());
+  // today if anyone has signed in today, otherwise the latest service day
+  let day = today, isToday = vs.some(v => (vd.get(v.id) || new Set()).has(today));
+  if (!isToday) {
+    const days = new Set(); vd.forEach(set => set.forEach(d => { const w = new Date(d + 'T12:00:00').getDay(); if (d < today && (w === 0 || w === 3)) days.add(d); }));
+    day = [...days].sort().pop();
+  }
+  if (!day) { targets.forEach(t => t.innerHTML = ''); return; }
+  const wd = new Date(day + 'T12:00:00').getDay();
+  const svc = wd === 0 ? 'Sunday service' : wd === 3 ? 'Wednesday service' : 'service';
+  const list = vs.filter(v => (vd.get(v.id) || new Set()).has(day)).map(v => {
+    const first = vFirstDay(v) === day && v.visitType !== 'second';
+    return { v, first, t: visitTimeISO(v, day) };
+  }).sort((a, b) => String(b.t).localeCompare(String(a.t)));
+  const nFirst = list.filter(x => x.first).length, nBack = list.length - nFirst;
+  const shown = tsExpanded ? list : list.slice(0, 6);
+  const when = isToday ? `Today · ${svc}` : `Last ${svc} · ${new Date(day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}`;
+  const html = `<div class="ts-card">
+    <div class="ts-head"><div><div class="ts-title">${when}</div><div class="ts-sub">${isToday ? 'Visitors who have filled in the form so far' : 'No one has signed in today yet'}${isToday ? ' · updates live' : ''}</div></div>
+      <div class="ts-total">${list.length}<span>visitor${list.length === 1 ? '' : 's'}</span></div></div>
+    <div class="ts-split"><span><i style="background:var(--first)"></i>${nFirst} first timer${nFirst === 1 ? '' : 's'}</span><span><i style="background:var(--second)"></i>${nBack} second timer${nBack === 1 ? '' : 's'} / returning</span></div>
+    ${list.length ? `<div class="ts-list">${shown.map(x => `<button class="ts-row" onclick="openVisitorModal(${x.v.id})">
+        <span class="ts-time">${fmtTime(x.t) || '—'}</span>
+        <span class="ts-name">${x.v.firstName || ''} ${x.v.lastName || ''}</span>
+        <span class="nz-tag" style="${x.first ? 'background:var(--first-bg);color:var(--first-dark)' : 'background:var(--second-bg);color:var(--second-dark)'}">${x.first ? 'First' : 'Returning'}</span></button>`).join('')}</div>
+      ${list.length > 6 ? `<button class="nz-link ts-more" onclick="toggleTodaySignins()">${tsExpanded ? 'Show less' : `Show all ${list.length}`}</button>` : ''}` : ''}
+  </div>`;
+  targets.forEach(t => t.innerHTML = html);
+}
+
 // Church-wide numbers for the team (no names, just counts)
 function renderMlOverview() {
   const el = document.getElementById('mlOverview'); if (!el) return;
@@ -6358,7 +6411,7 @@ function renderMlOverview() {
     <div class="ml-ov-grid">
       ${tile(vs.length, 'Visitors so far', 'all time', 'var(--gold-dark)')}
       ${tile(thisMonth, `Visitors in ${monthName}`, `${newThisMonth} first timer${newThisMonth === 1 ? '' : 's'}`, 'var(--first)')}
-      ${lastSvc ? tile(lastCount, 'Last service', lastLbl, 'var(--second)') : ''}
+      ${tile(vs.filter(v => [...(vd.get(v.id) || [])].some(d => d.startsWith(mk.slice(0, 4)))).length, `Visitors in ${mk.slice(0, 4)}`, 'this year', 'var(--second)')}
     </div>
     ${known ? `<div class="ml-ov-gender"><div class="ml-ov-gbar"><div style="width:${mp}%;background:#2563EB"></div><div style="width:${100 - mp}%;background:#DB2777"></div></div>
       <div class="ml-ov-glbl"><span><i style="background:#2563EB"></i>Male ${mp}% · ${male.toLocaleString()}</span><span><i style="background:#DB2777"></i>Female ${100 - mp}% · ${female.toLocaleString()}</span></div></div>` : ''}
@@ -6404,6 +6457,7 @@ function renderMyList() {
   const body = document.getElementById('mlBody'), tabs = document.getElementById('mlTabs');
   if (!body || !tabs) return;
   renderMlOverview();
+  renderTodaySignins();
   const L = buildMyList();
   if (!L.me) {
     document.getElementById('mlSub').textContent = '';
