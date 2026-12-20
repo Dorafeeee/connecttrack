@@ -2856,7 +2856,7 @@ function populateDashYears() {
 // Each visit gets its own call: someone called after their first visit needs calling again when they come back.
 function contactedSinceLatestVisit() {
   const lastLog = {};
-  contactLogs.forEach(l => { if (!l) return; const d = String(l.date||'').slice(0,10); if (d && (!lastLog[l.visitorId] || d > lastLog[l.visitorId])) lastLog[l.visitorId] = d; });
+  contactLogs.forEach(l => { if (!l) return; const d = ctDayOf(l.date); if (d && (!lastLog[l.visitorId] || d > lastLog[l.visitorId])) lastLog[l.visitorId] = d; });
   const set = new Set();
   visitors.forEach(v => { if (v && lastLog[v.id] && lastLog[v.id] >= vLastDay(v)) set.add(v.id); });
   return set;
@@ -2865,8 +2865,8 @@ function contactedSinceLatestVisit() {
 // ── VISIT DATES ──
 // A visitor's first visit stays in date/dateRaw; their latest visit is lastVisitDate (or secondVisitDate).
 function ctLocalDay(d) { return d && !isNaN(d) ? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') : ''; }
-function vFirstDay(v) { return String(v.dateRaw||'').slice(0,10) || ctLocalDay(parseDateStr(v.date)); }
-function vLastDay(v) { return [vFirstDay(v), String(v.secondVisitDate||'').slice(0,10), String(v.lastVisitDate||'').slice(0,10)].filter(Boolean).sort().pop() || ''; }
+function vFirstDay(v) { return ctDayOf(v.dateRaw) || ctLocalDay(parseDateStr(v.date)); }
+function vLastDay(v) { return [vFirstDay(v), ctDayOf(v.secondVisitDate), ctDayOf(v.lastVisitDate)].filter(Boolean).sort().pop() || ''; }
 function dayLong(d) { if (!d) return ''; const x = new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', { month: 'long' }) + ' ' + x.getDate() + ', ' + x.getFullYear(); }
 function vLastLabel(v) { return dayLong(vLastDay(v)) || v.date || 'Unknown date'; }
 function vCameBack(v) { return vLastDay(v) > vFirstDay(v); }
@@ -2874,8 +2874,8 @@ function vCameBack(v) { return vLastDay(v) > vFirstDay(v); }
 function buildVisitDays() {
   const m = new Map();
   const add = (id, d) => { if (!d) return; if (!m.has(id)) m.set(id, new Set()); m.get(id).add(d); };
-  attendance.forEach(a => a && add(a.visitorId, String(a.date||'').slice(0,10)));
-  visitors.forEach(v => { add(v.id, vFirstDay(v)); add(v.id, String(v.secondVisitDate||'').slice(0,10)); add(v.id, String(v.lastVisitDate||'').slice(0,10)); });
+  attendance.forEach(a => a && add(a.visitorId, ctDayOf(a.date)));
+  visitors.forEach(v => { add(v.id, vFirstDay(v)); add(v.id, ctDayOf(v.secondVisitDate)); add(v.id, ctDayOf(v.lastVisitDate)); });
   return m;
 }
 
@@ -3351,7 +3351,7 @@ function renderDashboard() {
         first:     firstVs.length,
         second:    vs.length - firstVs.length,
         total:     vs.length,
-        contacted: vs.filter(v=>contactLogs.some(l => l.visitorId === v.id && String(l.date||'').slice(0,10) >= dateStr)).length
+        contacted: vs.filter(v=>contactLogs.some(l => l.visitorId === v.id && ctDayOf(l.date) >= dateStr)).length
       };
     }
 
@@ -3492,7 +3492,7 @@ function renderRecordsTable() {
   if (currentFilter==='second')      data = data.filter(v=>v.visitType==='second');
   if (currentFilter==='family')      data = data.filter(v=>v.source==='family');
   if (currentFilter==='social')      data = data.filter(v=>['instagram','facebook','twitter','youtube'].includes(v.source));
-  if (currentFilter==='uncontacted') data = data.filter(v=>{ const last = vLastDay(v); return !contactLogs.some(l => l.visitorId === v.id && String(l.date||'').slice(0,10) >= last); });  // not contacted since their latest visit (first or second time)
+  if (currentFilter==='uncontacted') data = data.filter(v=>{ const last = vLastDay(v); return !contactLogs.some(l => l.visitorId === v.id && ctDayOf(l.date) >= last); });  // not contacted since their latest visit (first or second time)
   // Date filter
   const dateFilterVal = document.getElementById('recDateFilter')?.value || '';
   const clearDateBtn = document.getElementById('clearDateBtn');
@@ -3759,12 +3759,12 @@ function applySubmission(id, s, vis, att) {
               : sameContact.find(v => ctNamesCompatible(v, probe));
   const fill = (v, k, val) => { if (val && !v[k]) v[k] = val; };
   if (match) {
-    const sameDay = att.some(a => a && a.visitorId === match.id && String(a.date).slice(0,10) === day);
+    const sameDay = att.some(a => a && a.visitorId === match.id && ctDayOf(a.date) === day);
     if (!sameDay) {
       const label = (match.visitCount || 1) >= 2 || match.hasReturned ? 'Returning' : 'Second Timer';
       att.push({ id: Date.now() + Math.floor(Math.random()*1e6), visitorId: match.id, date: day, dateShort, service, campus: match.campus,
                  visitLabel: label, formType: s.type === 'second' ? 'Second Timer' : 'First Timer', source: 'self-signin', submissionId: id });
-      if (day > String(match.dateRaw||'').slice(0,10)) {
+      if (day > ctDayOf(match.dateRaw)) {
         match.visitType = 'second'; match.hasReturned = true;
         match.secondVisitDate = match.secondVisitDate || iso;
         match.lastVisitDate = iso;
@@ -4265,15 +4265,23 @@ function timeAgo(iso) {
 }
 function renderMyNotifs() { if (document.getElementById('page-nudges')?.classList.contains('active')) renderNudgesPage(); }
 function showAssignedPopup(unread) {
-  const total = unread.reduce((s, n) => s + (n.count || 1), 0);
-  const names = [...new Set(unread.flatMap(n => n.names || []))].slice(0, 8);
+  const me = myMember();
+  const contacted = contactedSinceLatestVisit();
+  const ids = [...new Set(unread.flatMap(n => n.visitorIds || []))];
+  const waiting = ids.map(id => visitors.find(v => v.id === id))
+    .filter(v => v && me && (v.assignedMemberIds || []).includes(me.id) && !contacted.has(v.id));
+  const done = ids.length - waiting.length;
+  // Nothing left to do → quietly mark these as read, no pop-up
+  if (!waiting.length) { markMyNotifsRead && markMyNotifsRead(); return; }
+  const names = waiting.slice(0, 8).map(v => `<button class="my-notif-chip" onclick="document.getElementById('ctInfoModal').classList.remove('open');openVisitorModal(${v.id})">${v.firstName || ''} ${v.lastName || ''}</button>`);
   showInfoModal({
     badge: 'New for you',
-    title: `You have ${total} new visitor${total > 1 ? 's' : ''} assigned`,
-    body: `<div style="font-size:13px;color:var(--mid);margin-bottom:10px">Since you last checked:</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">${names.map(n => `<span class="my-notif-chip" style="cursor:default">${n}</span>`).join('')}${total > names.length ? `<span style="font-size:12px;color:var(--mid)">and ${total - names.length} more</span>` : ''}</div>
+    title: `${waiting.length} new visitor${waiting.length > 1 ? 's are' : ' is'} waiting for your call`,
+    body: `<div style="font-size:13px;color:var(--mid);margin-bottom:10px">Assigned to you since you last checked:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${names.join('')}${waiting.length > 8 ? `<span style="font-size:12px;color:var(--mid);align-self:center">+${waiting.length - 8} more</span>` : ''}</div>
+      ${done > 0 ? `<div style="font-size:12px;color:#166534;margin-top:10px">${done} other${done > 1 ? 's' : ''} assigned to you ${done > 1 ? 'have' : 'has'} already been contacted, so ${done > 1 ? 'they’re' : 'they’re'} not listed.</div>` : ''}
       <div style="font-size:12px;color:var(--mid);margin-top:12px">Please reach out within 48 hours and log each call or text in ConnectTrack.</div>`,
-    primary: { label: 'See my visitors', action: () => showPage('nudges', document.getElementById('nudgeNavBtn')) },
+    primary: { label: 'Open My list', action: () => { markMyNotifsRead && markMyNotifsRead(); showPage('mylist', document.getElementById('myListNavBtn')); } },
     secondary: { label: 'Later' },
   });
 }
@@ -4870,7 +4878,7 @@ function recordReturnVisit(match, form, visitType, serviceDay) {
   const day = ctLocalDay(new Date()), iso = day + 'T09:00:00.000Z';
   const dateShort = new Date(day + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const name = `${match.firstName} ${match.lastName || ''}`.trim();
-  const sameDay = vFirstDay(match) === day || attendance.some(a => a && a.visitorId === match.id && String(a.date).slice(0, 10) === day);
+  const sameDay = vFirstDay(match) === day || attendance.some(a => a && a.visitorId === match.id && ctDayOf(a.date) === day);
   if (!sameDay) {
     attendance.push({ id: Date.now() + 1, visitorId: match.id, date: day, dateShort, service: serviceDay || 'special', campus: match.campus || 'lekki',
       visitLabel: (match.visitCount || 1) >= 2 || match.hasReturned ? 'Returning' : 'Second Timer', formType: visitType === 'second' ? 'Second Timer' : 'First Timer', source: 'register' });
@@ -5409,7 +5417,7 @@ function buildCleanImportPlan(data) {
 
     // Visit history (stored with attendance so it shows on the Attendance page too)
     const outAtt = exAtt.map(a => ({ ...a, visitorId: fix(a.visitorId) }));
-    const attKey = new Set(outAtt.map(a => a.visitorId + '|' + String(a.date).slice(0,10)));
+    const attKey = new Set(outAtt.map(a => a.visitorId + '|' + ctDayOf(a.date)));
     let attSeq = Date.now() + 9e6, visitsAdded = 0;
     data.people.forEach(p => (p.visits||[]).forEach(v => {
       const vid = newIdFor[p.importId];
@@ -5429,13 +5437,13 @@ function buildCleanImportPlan(data) {
       outV.forEach(v => {
         const list = (byV[v.id] || []).sort((a,b) => String(a.date).localeCompare(String(b.date)));
         if (!list.length) return;
-        const days = [...new Set(list.map(a => String(a.date).slice(0,10)))];
-        const cur0 = String(v.dateRaw||'').slice(0,10);
+        const days = [...new Set(list.map(a => ctDayOf(a.date)))];
+        const cur0 = ctDayOf(v.dateRaw);
         const first = cur0 && cur0 < days[0] ? cur0 : days[0];
         v.dateRaw = iso(first); v.date = longD(first);
         const wd = new Date(iso(first)).getUTCDay();
         if (!v.serviceDay && !v.programType) v.serviceDay = wd === 0 ? 'sunday' : wd === 3 ? 'wednesday' : '';
-        v.lastVisitDate = iso(days[days.length-1] > String(v.lastVisitDate||'').slice(0,10) ? days[days.length-1] : String(v.lastVisitDate).slice(0,10));
+        v.lastVisitDate = iso(days[days.length-1] > ctDayOf(v.lastVisitDate) ? days[days.length-1] : ctDayOf(v.lastVisitDate));
         v.visitCount = Math.max(v.visitCount || 1, days.length);
         const startsAsSecond = list[0].visitLabel === 'Second Timer' && list[0].formType === 'Second Timer';
         if (days.length > 1 || startsAsSecond || v.visitType === 'second') {
@@ -5444,7 +5452,7 @@ function buildCleanImportPlan(data) {
         } else if (!v.visitType) v.visitType = 'first';
         // relabel this person's visits in date order
         let n = 0, seen = new Set();
-        list.forEach(a => { const d = String(a.date).slice(0,10); if (seen.has(d)) return; seen.add(d);
+        list.forEach(a => { const d = ctDayOf(a.date); if (seen.has(d)) return; seen.add(d);
           a.visitLabel = (n === 0) ? (startsAsSecond ? 'Second Timer' : 'First Timer') : (n === 1 && !startsAsSecond ? 'Second Timer' : 'Returning'); n++; });
       });
     }
@@ -5526,7 +5534,7 @@ function previewPurge2025() {
     const V = ctToArr(live.visitors), L = ctToArr(live.contactLogs), A = ctToArr(live.attendance), T = ctToArr(live.tasks);
     const assim = live.assimilation || {};
     const visits2026 = {};
-    A.forEach(a => { const d = ctIsoDay(a.date) || String(a.date||'').slice(0,10); if (d >= PURGE_CUTOFF) (visits2026[a.visitorId] = visits2026[a.visitorId] || []).push(d); });
+    A.forEach(a => { const d = ctIsoDay(a.date) || ctDayOf(a.date); if (d >= PURGE_CUTOFF) (visits2026[a.visitorId] = visits2026[a.visitorId] || []).push(d); });
 
     const keep = [], removed = [], unknown = [];
     let reanchored = 0;
@@ -5545,7 +5553,7 @@ function previewPurge2025() {
       reanchored++;
     });
     const goneIds = new Set(removed.map(v => v.id));
-    const dayOf = x => ctIsoDay(x.date) || String(x.date||'').slice(0,10);
+    const dayOf = x => ctIsoDay(x.date) || ctDayOf(x.date);
     const logs = L.filter(l => !goneIds.has(l.visitorId) && !(dayOf(l) && dayOf(l) < PURGE_CUTOFF));
     const att  = A.filter(a => !goneIds.has(a.visitorId) && !(dayOf(a) && dayOf(a) < PURGE_CUTOFF));
     const tasks2 = T.filter(t => !goneIds.has(t.visitorId));
@@ -6114,7 +6122,7 @@ function checkNudges() {
     if (!last) return;
     const regDate = new Date(last + 'T12:00:00');
     const daysSince = Math.floor((now - regDate) / 86400000);
-    const contactedSince = contactLogs.some(l => l.visitorId === v.id && String(l.date||'').slice(0,10) >= last);
+    const contactedSince = contactLogs.some(l => l.visitorId === v.id && ctDayOf(l.date) >= last);
     if (daysSince >= 1 && daysSince <= 14 && !contactedSince) {
       generated.push({ id:'uncontacted-'+v.id, type:'uncontacted', icon:'!', bg:'#FFF7ED',
         title:'New first timer — not yet contacted',
@@ -6183,7 +6191,14 @@ function markAllNudgesRead() {
   renderNudgesPage();
 }
 let nudgeTab = 'all';
-function nzDay(x) { return String(x || '').slice(0, 10); }
+function ctDayOf(x) {
+  const s = String(x || '');
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s) || /T09:00:00(\.000)?Z$/.test(s)) return s.slice(0, 10);   // date-only values
+  const d = new Date(s);
+  return isNaN(d) ? s.slice(0, 10) : d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function nzDay(x) { return ctDayOf(x); }
 function nzCallers(v) {
   const names = (v.assignedMemberIds || []).map(id => (teamMembers.find(m => m.id === id) || {}).name).filter(Boolean);
   return names.length ? names.join(', ') : (v.assignedCallerName ? v.assignedCallerName + ' (former)' : 'Not assigned');
@@ -6288,7 +6303,10 @@ function mlCard(it, mode) {
   const phone = v.phone || '';
   const wa = waNumber(phone);
   const ll = it.lastLog;
-  const lastLine = ll ? `<div class="ml-last">Last: <b>${ll.outcome ? ML_OUTCOMES[ll.outcome][0] : (ll.type === 'text' ? 'Text' : 'Call')}</b> · ${timeAgo(ll.date)}${ll.who ? ' · ' + ll.who : ''}</div>` : '';
+  const needsAgain = ll && mode !== 'done' && !it.retry && nzDay(ll.date) < it.last;
+  const lastLine = !ll ? '' : needsAgain
+    ? `<div class="ml-last" style="background:#FFF7ED;color:#9A3412">Came back on ${svc === 'a service' ? new Date(it.last + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : svc + ' ' + new Date(it.last + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} · last called ${new Date(nzDay(ll.date) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}, so they need a new call</div>`
+    : `<div class="ml-last">Last: <b>${ll.outcome ? ML_OUTCOMES[ll.outcome][0] : (ll.type === 'text' ? 'Text' : 'Call')}</b> · ${timeAgo(ll.date)}${ll.who ? ' · ' + ll.who : ''}</div>`;
   const retryLine = it.retry ? `<div class="ml-last" style="background:#FFF7ED;color:#9A3412">Try again ${it.retry.due <= ymd(new Date()) ? '<b>today</b>' : 'on ' + new Date(it.retry.due + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div>` : '';
   const actions = mode === 'done' ? '' : `
     <div class="ml-actions">
