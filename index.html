@@ -1180,11 +1180,12 @@ textarea{resize:vertical;min-height:80px}
 .donut-legend{min-width:150px}
 .bday-week-days{grid-template-columns:repeat(7,minmax(0,1fr))}
 @media (max-width:760px){.bday-week-days{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}}
+@media (min-width:761px) and (max-width:1100px){.dash-row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.dash-row3>*:last-child{grid-column:1/-1}}
 /* Phones: whole-app layout */
 @media (max-width:760px){
   .page{max-width:100vw;overflow-x:hidden}
   /* page layouts stack into one column */
-  .dash-grid,.dash-grid-wide,.dash-cols,.dg-2,.dg-3,.analytics-grid,.pastor-row,.svc-panels,.f-row,.af-row,.dc-body,.peak-quad,.role-picker,.gt-toggle,
+  .dash-grid,.dash-grid-wide,.dash-cols,.dash-row3,.dg-2,.dg-3,.analytics-grid,.pastor-row,.svc-panels,.f-row,.af-row,.dc-body,.peak-quad,.role-picker,.gt-toggle,
   .page [style*="grid-template-columns:1fr 1fr"],.page [style*="grid-template-columns: 1fr 1fr"],.page [style*="grid-template-columns:2fr 1fr"],.page [style*="grid-template-columns:3fr 2fr"],
   .page [style*="grid-template-columns:1fr 380px"],.page [style*="grid-template-columns:1fr 340px"],.page [style*="grid-template-columns:repeat(2,1fr)"],.page [style*="grid-template-columns:repeat(2, 1fr)"]{grid-template-columns:minmax(0,1fr)!important}
   .svc-panel:first-child{border-right:none;border-bottom:1px solid var(--border)}
@@ -1380,7 +1381,7 @@ textarea{resize:vertical;min-height:80px}
     </div>
 
     <!-- Bento grid: Row B — donut + source + peak -->
-    <div style="display:grid;grid-template-columns:320px 1fr 260px;gap:14px;margin-bottom:14px;align-items:start">
+    <div class="dash-row3" style="display:grid;grid-template-columns:320px 1fr 260px;gap:14px;margin-bottom:14px;align-items:start">
       <div class="dc" id="dashDonutCard"></div>
       <div class="dc" id="dashSourceCard"></div>
       <div class="dc" id="dashPeakCard"></div>
@@ -2713,6 +2714,7 @@ function refreshAll() {
   renderNudgesPage();
   if (document.getElementById('page-mylist')?.classList.contains('active')) renderMyList();
   updateMyListNav();
+  if (document.getElementById('memberPanel')?.classList.contains('open')) renderMemberPanel();
   runAdvSearch();
   checkNudges();
 }
@@ -4613,9 +4615,9 @@ function saveContactLog() {
   // Defer all re-renders to next tick so dialog close animation completes
   setTimeout(() => {
     fbPaused = false;
-    // Refresh visitor modal if still open
+    // Update the page behind too, so it no longer says "Not contacted"
+    refreshAll();
     if (activeModalId === p.visitorId) openVisitorModal(activeModalId);
-    else refreshAll();
   }, 50);
 }
 
@@ -4728,6 +4730,7 @@ function closeVisitorModal(e) {
     fbPaused = false;
     document.getElementById('visitorModalOverlay').classList.remove('open');
     activeModalId = null;
+    setTimeout(refreshAll, 0);   // pick up anything changed while the pop-up was open
   }
 }
 
