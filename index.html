@@ -1761,7 +1761,7 @@ textarea{resize:vertical;min-height:80px}
         <div class="sg-cats" id="sgCats"></div>
         <textarea id="sgText" maxlength="1000" placeholder="e.g. It would help if I could see which visitors came with a friend…" aria-label="Your suggestion" oninput="document.getElementById('sgCount').textContent=this.value.length+' / 1000'"></textarea>
         <div class="sg-foot">
-          <label class="sg-anon"><input type="checkbox" id="sgAnon"> Send without my name</label>
+          <span class="sg-anon" id="sgFrom"></span>
           <span id="sgCount" class="sg-count">0 / 1000</span>
         </div>
         <button class="btn btn-gold sg-send" onclick="sendSuggestion()">Send suggestion</button>
@@ -2492,6 +2492,7 @@ async function doLogin() {
 
 async function logout() {
   if (fbDb && sgListening) { fbDb.ref('connecttrack/suggestions').off(); sgListening = false; suggestions = {}; sgSeen = null; }
+  { const f = document.getElementById('sgFrom'); if (f) { delete f.dataset.set; f.innerHTML = ''; } }
   if (fbDb && pwHelpListening) { fbDb.ref('connecttrack/passwordHelp').off(); pwHelpListening = false; pwHelp = {}; pwHelpSeen = null; }
   ctPasswords = {};
   if (fbAuth) await fbAuth.signOut();
@@ -6404,6 +6405,16 @@ function setMlTab(k) { mlTab = k; renderMyList(); }
 const SG_CATS = [['idea','Idea'],['problem','Something isn’t working'],['confusing','Something is confusing'],['other','Other']];
 const SG_STATUS = { new: ['New', '#EEF2FF', '#4338CA'], planned: ['Planned', '#FEF3C7', '#92400E'], done: ['Done', '#DCFCE7', '#166534'], notnow: ['Not for now', '#F1F5F9', '#475569'] };
 let sgCat = 'idea', suggestions = {}, sgListening = false, sgSeen = null, sgFilter = 'new';
+// The name on the account that's signed in (team member profile, login name, or username)
+async function sgMyName() {
+  const me = myMember(); if (me && me.name) return me.name;
+  const email = (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email || '').toLowerCase();
+  if (CT_ROLE_MAP[email] && CT_ROLE_MAP[email].name) return CT_ROLE_MAP[email].name;
+  const key = ctEmailKey(email);
+  if (ctUserRoles[key] && ctUserRoles[key].name) return ctUserRoles[key].name;
+  try { const r = (await fbDb.ref('connecttrack/userRoles/' + key).once('value')).val(); if (r && r.name) return r.name; } catch (e) {}
+  return currentUser || email.replace('@petra.ct', '') || 'Team member';
+}
 function sgMyKey() { return fbAuth && fbAuth.currentUser ? ctEmailKey(fbAuth.currentUser.email) : ''; }
 function setupSuggestionsListener() {
   if (!fbDb || sgListening) return;
@@ -6432,15 +6443,13 @@ function setSgFilter(k) { sgFilter = k; renderSuggestions(); }
 async function sendSuggestion() {
   const ta = document.getElementById('sgText'), text = ta.value.trim();
   if (text.length < 3) { showToast('!', 'Write a little more', 'Tell us your idea or what’s not working'); ta.focus(); return; }
-  const anon = document.getElementById('sgAnon').checked;
-  const me = myMember();
+  const name = await sgMyName();
   const rec = { text: text.slice(0, 1000), category: sgCat, status: 'new', at: new Date().toISOString(), campus: currentCampus || 'lekki',
-    role: currentRole || '', anonymous: anon,
-    by: anon ? '' : ((me && me.name) || currentUser || ''), byKey: anon ? '' : sgMyKey() };
+    role: currentRole || '', by: name, byEmail: (fbAuth && fbAuth.currentUser && fbAuth.currentUser.email) || '', byKey: sgMyKey() };
   try {
     await fbDb.ref('connecttrack/suggestions').push(rec);
-    ta.value = ''; document.getElementById('sgAnon').checked = false; document.getElementById('sgCount').textContent = '0 / 1000';
-    showToast('✓', 'Thank you!', anon ? 'Your suggestion was sent without your name' : 'The Admin will see it. You can follow it below.');
+    ta.value = ''; document.getElementById('sgCount').textContent = '0 / 1000';
+    showToast('✓', 'Thank you, ' + String(name).split(' ')[0] + '!', 'The Admin will see it. You can follow it below.');
   } catch (e) { showToast('!', 'Couldn’t send', 'Check your connection and try again'); }
 }
 function setSgStatus(id, status) { fbDb.ref('connecttrack/suggestions/' + id).update({ status, statusAt: new Date().toISOString() }); }
@@ -6454,11 +6463,11 @@ function deleteSuggestion(id) { if (confirm('Delete this suggestion?')) fbDb.ref
 function sgItemHtml(id, x, admin) {
   const [st, bg, col] = SG_STATUS[x.status] || SG_STATUS.new;
   const cat = (SG_CATS.find(c => c[0] === x.category) || SG_CATS[3])[1];
-  const who = x.anonymous ? 'Anonymous' : (x.by || 'Team member');
+  const who = x.by || (x.anonymous ? 'Name not recorded' : 'Team member');
   const roleLbl = { 'team-member': 'Connect team', 'connect-head': 'Connect Head', pastor: 'Pastor', admin: 'Admin' }[x.role] || '';
   const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
   return `<div class="sg-item">
-    <div class="sg-meta"><span class="sg-status" style="background:${bg};color:${col}">${st}</span><span>${cat}</span><span>·</span><span>${admin ? `<b style="color:var(--deep)">${esc(who)}</b>${roleLbl && !x.anonymous ? ' (' + roleLbl + ')' : ''} · ` : ''}${timeAgo(x.at)}</span></div>
+    <div class="sg-meta"><span class="sg-status" style="background:${bg};color:${col}">${st}</span><span>${cat}</span><span>·</span><span>${admin ? `<b style="color:var(--deep)">${esc(who)}</b>${roleLbl ? ' (' + roleLbl + ')' : ''}${x.byEmail ? ` <span style="font-weight:400">· ${esc(String(x.byEmail).replace('@petra.ct',''))}</span>` : ''} · ` : ''}${timeAgo(x.at)}</span></div>
     <div class="sg-text">${esc(x.text)}</div>
     ${x.reply ? `<div class="sg-reply"><b>Admin:</b> ${esc(x.reply)}</div>` : ''}
     ${admin ? `<div class="sg-acts">${Object.entries(SG_STATUS).map(([k, [l]]) => `<button class="${x.status === k ? 'on' : ''}" onclick="setSgStatus('${id}','${k}')">${l}</button>`).join('')}
@@ -6467,6 +6476,8 @@ function sgItemHtml(id, x, admin) {
 }
 function renderSuggestions() {
   const cats = document.getElementById('sgCats'); if (!cats) return;
+  const from = document.getElementById('sgFrom');
+  if (from && !from.dataset.set) { from.dataset.set = '1'; sgMyName().then(n => { from.innerHTML = `Sending as <b style="color:var(--deep)">${String(n).replace(/</g,'&lt;')}</b>`; }); }
   cats.innerHTML = SG_CATS.map(([k, l]) => `<button class="sg-cat${sgCat === k ? ' on' : ''}" onclick="setSgCat('${k}')">${l}</button>`).join('');
   const all = Object.entries(suggestions).filter(([, x]) => x).sort((a, b) => String(b[1].at).localeCompare(String(a[1].at)));
   // Admin inbox
