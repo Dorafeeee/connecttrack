@@ -122,6 +122,35 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .soon-card{max-width:420px;text-align:center;background:var(--white);border:1px solid var(--border);border-radius:20px;padding:30px 32px;box-shadow:0 18px 50px rgba(15,23,42,.14)}
 .soon-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#92400E;background:#FEF3C7;border:1px solid #FCD34D;border-radius:999px;padding:6px 14px;margin-bottom:14px}
 .soon-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--deep);margin-bottom:8px}
+.in-wrap{max-width:1120px}
+.in-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.in-title{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--deep)}
+.in-sub{font-size:13px;color:var(--mid);margin-top:4px}
+.in-filters{display:flex;gap:8px;flex-wrap:wrap}
+.in-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.in-tile{font:inherit;text-align:left;background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;cursor:pointer}
+.in-num{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:28px;font-weight:700;line-height:1.1}
+.in-lbl{font-size:12px;font-weight:600;color:var(--ink);margin-top:4px}
+.in-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.in-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px 20px;min-width:0}
+.in-card h3{margin:0;font-size:15px;font-weight:700;color:var(--deep)}
+.in-card .in-note{font-size:11px;color:var(--mid);margin:3px 0 12px}
+.in-bar{font:inherit;width:100%;display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr) 78px;gap:10px;align-items:center;padding:6px 0;border:none;background:none;text-align:left;cursor:pointer}
+.in-bar:hover .in-blbl{text-decoration:underline}
+.in-blbl{font-size:13px;font-weight:600;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in-track{height:10px;background:#F1F5F9;border-radius:99px;overflow:hidden}
+.in-fill{height:10px;border-radius:99px}
+.in-val{font-size:12px;color:var(--ink);text-align:right;white-space:nowrap}
+.in-val b{color:var(--deep)}
+.in-bar.na .in-blbl,.in-bar.na .in-val{color:var(--mid);font-weight:500}
+.in-table{width:100%;border-collapse:collapse;font-size:12px}
+.in-table th,.in-table td{padding:7px 6px;border-bottom:1px solid #F1F5F9;text-align:right}
+.in-table th:first-child,.in-table td:first-child{text-align:left}
+.in-table th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mid)}
+.in-top{font-size:12px;color:var(--ink);margin-top:10px;line-height:1.7}
+@media (max-width:640px){.page table.in-table{display:table}.in-bar{grid-template-columns:112px minmax(0,1fr) 72px}.in-card{padding:16px}.in-num{font-size:24px}}
+.tf-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tm-wait{font-size:11px;font-weight:700;margin-top:6px}
 .sg-wrap{max-width:760px}
 .sg-form{padding:20px 22px;margin-bottom:18px}
 .sg-title{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--deep)}
@@ -1234,7 +1263,7 @@ textarea{resize:vertical;min-height:80px}
 @media (max-width:760px){
   .page{max-width:100vw;overflow-x:hidden}
   /* page layouts stack into one column */
-  .dash-grid,.dash-grid-wide,.dash-cols,.dash-row3,.dg-2,.dg-3,.analytics-grid,.pastor-row,.svc-panels,.f-row,.af-row,.dc-body,.peak-quad,.role-picker,.gt-toggle,
+  .dash-grid,.dash-grid-wide,.dash-cols,.dash-row3,.dash-row2,.dg-2,.dg-3,.analytics-grid,.pastor-row,.svc-panels,.f-row,.af-row,.dc-body,.peak-quad,.role-picker,.gt-toggle,
   .page [style*="grid-template-columns:1fr 1fr"],.page [style*="grid-template-columns: 1fr 1fr"],.page [style*="grid-template-columns:2fr 1fr"],.page [style*="grid-template-columns:3fr 2fr"],
   .page [style*="grid-template-columns:1fr 380px"],.page [style*="grid-template-columns:1fr 340px"],.page [style*="grid-template-columns:repeat(2,1fr)"],.page [style*="grid-template-columns:repeat(2, 1fr)"]{grid-template-columns:minmax(0,1fr)!important}
   .svc-panel:first-child{border-right:none;border-bottom:1px solid var(--border)}
@@ -1338,6 +1367,7 @@ textarea{resize:vertical;min-height:80px}
     <div class="sidebar-section nav-section-label" style="margin-top:8px">Management</div>
     <button class="nav-item" title="Team Members" onclick="showPage('team',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="5.5" cy="4.5" r="2.5" fill="currentColor"/><path d="M0.5 14.5c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12.5" cy="4" r="2" fill="currentColor" opacity=".55"/><path d="M11 14.5c0-1.933 1.2-3.6 3-4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></svg></span><span class="sidebar-label">Team Members</span></button>
     <button class="nav-item" title="Pastor's View" onclick="showPage('pastor',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v13M1.5 8h13" stroke="currentColor" stroke-width="1.2" opacity=".7"/><path d="M2.5 5c1.5 1.2 3.2 1.8 5.5 1.8S11 6.2 12.5 5M2.5 11c1.5-1.2 3.2-1.8 5.5-1.8s3.5.6 5 1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg></span><span class="sidebar-label">Pastor's View</span></button>
+    <button class="nav-item" title="Visitor Breakdown" id="insightsNavBtn" onclick="showPage('insights',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5V8M6.2 13.5V3M9.9 13.5V6M13.5 13.5v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="sidebar-label">Visitor Breakdown</span></button>
     <button class="nav-item" title="Growth Track" onclick="showPage('growth',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="3" cy="13" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor" opacity=".7"/><circle cx="13" cy="3" r="1.5" fill="currentColor" opacity=".4"/><path d="M3 13L8 8L13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="sidebar-label">Growth Track</span></button>
     <button class="nav-item" title="Attendance" onclick="showPage('attendance',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M1 7h14" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M5 1v4M11 1v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="5.5" cy="10.5" r="1" fill="currentColor" opacity=".7"/><circle cx="8" cy="10.5" r="1" fill="currentColor" opacity=".7"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/></svg></span><span class="sidebar-label">Attendance</span></button>
     <button class="nav-item" title="Adv. Search" onclick="showPage('search',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.4"/><line x1="9.5" y1="9.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3.5" y1="6" x2="8.5" y2="6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5"/><line x1="6" y1="3.5" x2="6" y2="8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5"/></svg></span><span class="sidebar-label">Adv. Search</span></button>
@@ -1425,7 +1455,7 @@ textarea{resize:vertical;min-height:80px}
     <div class="svc-week-card" id="dashTodayServiceCard"></div>
 
     <!-- Bento grid: Row A — trend (wide) + at-risk (narrow) -->
-    <div style="display:grid;grid-template-columns:1fr 360px;gap:14px;margin-bottom:14px;align-items:start">
+    <div class="dash-row2" style="display:grid;grid-template-columns:1fr 360px;gap:14px;margin-bottom:14px;align-items:start">
       <div class="dc" id="dashTrendCard"></div>
       <div class="dc" id="dashAtRiskCard"></div>
     </div>
@@ -1751,6 +1781,9 @@ textarea{resize:vertical;min-height:80px}
     <div class="nz-tabs" id="mlTabs"></div>
     <div id="mlBody"></div>
   </div>
+
+  <!-- ── VISITOR BREAKDOWN ── -->
+  <div class="page" id="page-insights"><div id="insightsContent" class="in-wrap"></div></div>
 
   <!-- ── SUGGESTIONS ── -->
   <div class="page" id="page-suggest">
@@ -2732,6 +2765,7 @@ function init() {
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
   else if (currentRole === 'pastor') showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]"));
   setTimeout(maybeShowWhatsNew, 1200);
+  setTimeout(maybeShowWelcome, 2600);
 }
 
 function saveUsername() {
@@ -2804,7 +2838,7 @@ function showPage(id, btn) {
   document.getElementById('page-'+id).classList.add('active');
   if (btn) btn.classList.add('active');
   if (id==='records') setTimeout(() => renderRecordsTable(true), 0);
-  const titles = {suggest:'Suggestions',mylist:'My list',dashboard:'Dashboard',register:'Register New Visitor',records:'All Records',team:'Team Members',pastor:"Pastor's View",audit:'Audit Log',growth:'Growth Track',attendance:'Attendance',followups:'Follow-ups',assimilation:'Assimilation Track',nudges:'Nudges & Reminders',search:'Advanced Search'};
+  const titles = {insights:'Visitor Breakdown',suggest:'Suggestions',mylist:'My list',dashboard:'Dashboard',register:'Register New Visitor',records:'All Records',team:'Team Members',pastor:"Pastor's View",audit:'Audit Log',growth:'Growth Track',attendance:'Attendance',followups:'Follow-ups',assimilation:'Assimilation Track',nudges:'Nudges & Reminders',search:'Advanced Search'};
   document.getElementById('pageTitle').textContent = titles[id]||id;
   if (id==='records') renderRecordsTable();
   if (id==='team') renderTeamPage();
@@ -2817,6 +2851,7 @@ function showPage(id, btn) {
   if (id==='nudges') { renderNudgesPage(); markAllNudgesRead(); }
   if (id==='mylist') renderMyList();
   if (id==='suggest') renderSuggestions();
+  if (id==='insights') renderInsights();
   if (id==='search') runAdvSearch();
 }
 
@@ -3166,7 +3201,7 @@ function renderDashboard() {
       offset+=dash; return path;
     }).join('');
     donutEl.innerHTML=`
-      <div class="dc-hdr"><div><div class="dc-title">Visitor Breakdown</div><div class="dc-sub">Hover segments for details</div></div></div>
+      <div class="dc-hdr"><div><div class="dc-title">Visitor Breakdown</div><div class="dc-sub">Tap a segment for details</div></div><button class="nz-link" onclick="showPage('insights',document.getElementById('insightsNavBtn'))">Full breakdown →</button></div>
       <div class="dc-body" style="padding-top:14px"><div class="donut-wrap">
         <svg class="donut-svg" width="144" height="144" viewBox="0 0 144 144"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--soft)" stroke-width="${sw}"/>${arcs}
           <text x="${cx}" y="${cy-6}" text-anchor="middle" font-family="Playfair Display,serif" font-size="22" font-weight="700" fill="var(--deep)">${total}</text>
@@ -6400,6 +6435,135 @@ function mlWaText(v) {
   return `Hi ${v.firstName || 'there'}, this is ${me ? me.name.split(' ')[0] : 'the connect team'} from Petra Christian Centre, Lekki. Thank you for worshipping with us ${day}! We'd love to hear how you enjoyed the service, and if there's anything we can pray with you about. God bless you!`;
 }
 function setMlTab(k) { mlTab = k; renderMyList(); }
+// ── CALLS WAITING: per caller, visitors from the last 30 days not called since their latest visit ──
+function callersWaiting() {
+  const contacted = contactedSinceLatestVisit(), today = new Date(ctLocalDay(new Date()) + 'T12:00:00');
+  return teamMembers.filter(m => m && m.assign !== 'paused' && !m.loginOff).map(m => {
+    const waiting = getAssignedVisitors(m).filter(v => {
+      const d = vLastDay(v); if (!d) return false;
+      const days = Math.round((today - new Date(d + 'T12:00:00')) / 864e5);
+      return days >= 0 && days <= 30 && !contacted.has(v.id);
+    });
+    const overdue = waiting.filter(v => Math.round((today - new Date(vLastDay(v) + 'T12:00:00')) / 864e5) >= 2).length;
+    return { m, waiting, overdue };
+  });
+}
+let teamFilter = 'all';
+function setTeamFilter(k) { teamFilter = k; renderTeamPage(); }
+
+// Welcome back (Admin and Connect Head, once a day): who still has calls to make
+async function maybeShowWelcome(tries = 0) {
+  if (!['admin', 'connect-head'].includes(currentRole) || !fbAuth || !fbAuth.currentUser) return;
+  const key = 'ctWelcome_' + ctEmailKey(fbAuth.currentUser.email), today = ctLocalDay(new Date());
+  try { if (localStorage.getItem(key) === today) return; } catch (e) {}
+  if (document.getElementById('ctInfoModal')?.classList.contains('open')) { if (tries < 40) setTimeout(() => maybeShowWelcome(tries + 1), 3000); return; }
+  const rows = callersWaiting(), withCalls = rows.filter(r => r.waiting.length).sort((a, b) => b.waiting.length - a.waiting.length);
+  const total = withCalls.reduce((n, r) => n + r.waiting.length, 0), over = withCalls.reduce((n, r) => n + r.overdue, 0);
+  try { localStorage.setItem(key, today); } catch (e) {}
+  const fullName = String(await sgMyName()), name = /connect head|admin|pastor/i.test(fullName) ? fullName : fullName.split(' ')[0];
+  const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  if (!withCalls.length) { showToast('✓', `${greet}, ${name}`, 'Every caller is up to date with their calls 🎉'); return; }
+  showInfoModal({
+    badge: 'Welcome back',
+    title: `${greet}, ${name}`,
+    body: `<div style="font-size:14px;color:var(--deep);line-height:1.6;margin-bottom:12px"><b>${withCalls.length} of ${rows.length} team member${rows.length === 1 ? '' : 's'}</b> haven't made all their calls. <b>${total}</b> visitor${total === 1 ? ' is' : 's are'} waiting${over ? `, ${over} of them for more than 2 days` : ''}.</div>
+      <div style="display:flex;flex-direction:column;border-top:1px solid var(--border)">${withCalls.slice(0, 8).map(r => `<div style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #F5EFE5;font-size:13px">
+        <span style="font-weight:600">${r.m.name}</span><span>${r.waiting.length} waiting${r.overdue ? ` · <b style="color:#B91C1C">${r.overdue} over 2 days</b>` : ''}</span></div>`).join('')}
+        ${withCalls.length > 8 ? `<div style="font-size:12px;color:var(--mid);padding-top:8px">+ ${withCalls.length - 8} more</div>` : ''}</div>`,
+    primary: { label: 'See who hasn’t called', action: () => { teamFilter = 'waiting'; showPage('team', document.querySelector(".nav-item[onclick*=\"'team'\"]")); } },
+    secondary: { label: 'Later' },
+  });
+}
+
+// ── VISITOR BREAKDOWN (Admin, Connect Head, Pastor) ──
+let inPeriod = 'all', inType = 'all';
+function setInPeriod(p) { inPeriod = p; renderInsights(); }
+function setInType(t) { inType = t; renderInsights(); }
+const IN_GROUPS = {
+  gender: v => /^f/i.test(v.gender || '') ? 'Female' : /^m/i.test(v.gender || '') ? 'Male' : null,
+  age: v => ({ '13-20': '13–20', '21-30': '21–30', '31-40': '31–40', '41-50': '41–50', '51+': '51+' })[String(v.ageGroup || '').replace(/\s/g, '')] || null,
+  marital: v => { const m = String(v.maritalStatus || '').toLowerCase().trim(); if (!m) return null;
+    if (m.includes(',')) return 'Several answers'; if (m.startsWith('single')) return 'Single'; if (m.startsWith('married')) return 'Married';
+    if (m.startsWith('divorc')) return 'Divorced'; if (m.startsWith('separat')) return 'Separated'; if (m.startsWith('widow')) return 'Widowed'; return 'Other'; },
+  employment: v => { const e = String(v.employmentStatus || '').toLowerCase().trim(); if (!e) return null;
+    if (e.includes(',')) return 'Several answers'; if (/self/.test(e)) return 'Self-employed'; if (/unemploy/.test(e)) return 'Unemployed';
+    if (/student|school|nysc|corper|undergrad/.test(e)) return 'Student / NYSC'; if (/employ|work|job|staff/.test(e)) return 'Employed'; if (/retir/.test(e)) return 'Retired'; return 'Other'; },
+  heard: v => { const h = String(v.howHeard || '').toLowerCase().trim();
+    if (!h) return v.source === 'family' ? 'Friends' : v.source && v.source !== 'other' ? (v.source === 'openheaven' ? 'Open Heaven' : 'Online / social') : null;
+    if (/sister|brother|cousin|mum|mom|mother|father|dad|husband|wife|spouse|aunt|uncle|niece|nephew|son|daughter|sibling|family|in-law|relative/.test(h)) return 'Family member';
+    if (/friend|colleague|neighbo|boss|course ?mate|classmate|room ?mate|partner|fianc/.test(h)) return 'Friends';
+    if (/member|worker|pastor|usher|choir|church|petra/.test(h)) return 'Church member';
+    if (/instagram|\big\b|facebook|tiktok|youtube|twitter|\bx\b|social|online|internet|google|website|web|search|whatsapp/.test(h)) return 'Online / social';
+    if (/open ?heaven/.test(h)) return 'Open Heaven';
+    if (/pass|walk|drove|driv|billboard|banner|sign|flyer|street|nearby|close by|around|live|area|road/.test(h)) return 'Passing by';
+    if (/invit/.test(h)) return 'Invited';
+    return 'Other'; },
+};
+const IN_ORDER = { age: ['13–20', '21–30', '31–40', '41–50', '51+'], gender: ['Female', 'Male'] };
+function insightsPool() {
+  const vs = campusVisitors(), vd = buildVisitDays(), now = new Date();
+  const mk = ctLocalDay(now).slice(0, 7), yr = mk.slice(0, 4);
+  const lm = new Date(now.getFullYear(), now.getMonth() - 1, 15); const lmk = ctLocalDay(lm).slice(0, 7);
+  const inP = d => inPeriod === 'all' ? true : inPeriod === 'year' ? d.startsWith(yr) : inPeriod === 'month' ? d.startsWith(mk) : d.startsWith(lmk);
+  return vs.filter(v => !v.isWorker || true).filter(v => [...(vd.get(v.id) || [vFirstDay(v)])].some(inP))
+    .filter(v => inType === 'all' ? true : inType === 'first' ? !vCameBack(v) && v.visitType !== 'second' : (vCameBack(v) || v.visitType === 'second'));
+}
+function inBars(pool, key, title, note, color) {
+  const groups = {}, na = [];
+  pool.forEach(v => { const g = IN_GROUPS[key](v); if (g) (groups[g] = groups[g] || []).push(v.id); else na.push(v.id); });
+  const answered = pool.length - na.length;
+  let rows = Object.entries(groups);
+  rows.sort((a, b) => IN_ORDER[key] ? IN_ORDER[key].indexOf(a[0]) - IN_ORDER[key].indexOf(b[0]) : (a[0].startsWith('Other') || a[0].startsWith('More')) - (b[0].startsWith('Other') || b[0].startsWith('More')) || b[1].length - a[1].length);
+  const max = Math.max(1, ...rows.map(r => r[1].length));
+  window._in = window._in || {};
+  const bar = (label, ids, cls, col) => { const k = key + '|' + label; window._in[k] = ids;
+    return `<button class="in-bar ${cls}" onclick="pvShowList(${JSON.stringify(title + ': ' + label).replace(/"/g, '&quot;')}, window._in[${JSON.stringify(k).replace(/"/g, '&quot;')}])">
+      <span class="in-blbl">${label}</span><span class="in-track"><span class="in-fill" style="display:block;width:${ids.length / max * 100}%;background:${col}"></span></span>
+      <span class="in-val"><b>${ids.length.toLocaleString()}</b>${cls ? '' : ` · ${answered ? Math.round(ids.length / answered * 100) : 0}%`}</span></button>`; };
+  return `<div class="in-card"><h3>${title}</h3><div class="in-note">${note}${answered < pool.length ? ` · ${answered.toLocaleString()} of ${pool.length.toLocaleString()} answered` : ''}</div>
+    ${rows.length ? rows.map(([l, ids]) => bar(l, ids, '', color)).join('') : '<div class="nz-empty" style="padding:6px 0">No answers yet.</div>'}
+    ${na.length ? bar('Not answered', na, 'na', '#CBD5E1') : ''}</div>`;
+}
+function renderInsights() {
+  const el = document.getElementById('insightsContent'); if (!el) return;
+  const pool = insightsPool();
+  const f = pool.filter(v => IN_GROUPS.gender(v) === 'Female'), m = pool.filter(v => IN_GROUPS.gender(v) === 'Male');
+  const first = pool.filter(v => !vCameBack(v) && v.visitType !== 'second'), back = pool.filter(v => vCameBack(v) || v.visitType === 'second');
+  window._in = { all: pool.map(v => v.id), f: f.map(v => v.id), m: m.map(v => v.id), first: first.map(v => v.id), back: back.map(v => v.id) };
+  const now = new Date();
+  const pLbl = { all: 'All time', year: 'This year', month: now.toLocaleDateString('en-US', { month: 'long' }), last: new Date(now.getFullYear(), now.getMonth() - 1, 15).toLocaleDateString('en-US', { month: 'long' }) };
+  const chip = (cur, k, l, fn) => `<button class="nz-tab${cur === k ? ' active' : ''}" onclick="${fn}('${k}')">${l}</button>`;
+  const tile = (n, l, k, col) => `<button class="in-tile" onclick="pvShowList('${l}', window._in.${k})"><div class="in-num" style="color:${col}">${n.toLocaleString()}</div><div class="in-lbl">${l}</div></button>`;
+  // age by gender table
+  const ages = IN_ORDER.age;
+  const cross = ages.map(a => { const inA = pool.filter(v => IN_GROUPS.age(v) === a); return [a, inA.filter(v => IN_GROUPS.gender(v) === 'Female').length, inA.filter(v => IN_GROUPS.gender(v) === 'Male').length, inA.length]; });
+  // most common answers to "how did you hear"
+  const raw = {}; pool.forEach(v => { const h = String(v.howHeard || '').trim().toLowerCase().replace(/[.!]+$/, ''); if (h) raw[h] = (raw[h] || 0) + 1; });
+  const topRaw = Object.entries(raw).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  el.innerHTML = `
+    <div class="in-head"><div><div class="in-title">Visitor breakdown</div><div class="in-sub">Who has been visiting Petra Lekki. Tap any bar or number to see the names.</div></div></div>
+    <div class="in-filters" style="margin-bottom:8px">${[['all', 'All time'], ['year', 'This year'], ['month', pLbl.month], ['last', pLbl.last]].map(([k, l]) => chip(inPeriod, k, l, 'setInPeriod')).join('')}</div>
+    <div class="in-filters" style="margin-bottom:16px">${[['all', 'All visitors'], ['first', 'First timers only'], ['second', 'Came back']].map(([k, l]) => chip(inType, k, l, 'setInType')).join('')}</div>
+    <div class="in-tiles">
+      ${tile(pool.length, 'Visitors', 'all', 'var(--gold-dark)')}
+      ${tile(f.length, 'Female', 'f', '#DB2777')}
+      ${tile(m.length, 'Male', 'm', '#2563EB')}
+      ${tile(first.length, 'First timers', 'first', 'var(--first)')}
+      ${tile(back.length, 'Came back', 'back', 'var(--second)')}
+    </div>
+    <div class="in-grid">
+      ${inBars(pool, 'gender', 'Gender', 'Male and female visitors', '#B8860B')}
+      ${inBars(pool, 'age', 'Age group', 'From the age range on the form', '#0F766E')}
+      <div class="in-card"><h3>Age and gender</h3><div class="in-note">Number of visitors in each age group</div>
+        <table class="in-table"><thead><tr><th>Age</th><th>Female</th><th>Male</th><th>Total</th></tr></thead>
+        <tbody>${cross.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><b>${r[3]}</b></td></tr>`).join('')}</tbody></table></div>
+      ${inBars(pool, 'marital', 'Marital status', 'As given on the form', '#7C3AED')}
+      ${inBars(pool, 'employment', 'Employment', 'As given on the form', '#2563EB')}
+      <div class="in-card">${inBars(pool, 'heard', 'How they heard about Petra', 'Answers grouped by type', '#B8860B').replace(/^<div class="in-card">/, '').replace(/<\/div>$/, '')}
+        ${topRaw.length ? `<div class="in-top"><b>Most common answers:</b> ${topRaw.map(([t, n]) => `“${t.replace(/</g, '&lt;')}” (${n})`).join(' · ')}</div>` : ''}</div>
+    </div>`;
+}
+
 // ── SUGGESTIONS ──
 // Everyone can send one; only the Admin sees them all. Stored at connecttrack/suggestions/{id}.
 const SG_CATS = [['idea','Idea'],['problem','Something isn’t working'],['confusing','Something is confusing'],['other','Other']];
@@ -7332,10 +7496,16 @@ function renderTeamPage() {
     el.innerHTML=`<div class="empty-state card" style="padding:48px 20px"><div class="es-text">No team members yet — click "Add Team Member" to get started</div></div>`;
     return;
   }
-  const contactedIds2 = new Set(contactLogs.map(l=>l.visitorId));
+  const contactedIds2 = contactedSinceLatestVisit();
   const thisYear = new Date().getFullYear();
-  el.innerHTML = `<div class="tm-grid">` +
-    teamMembers.map(m=>{
+  const W = new Map(callersWaiting().map(r => [r.m.id, r]));
+  const nWaiting = [...W.values()].filter(r => r.waiting.length).length;
+  let members = teamMembers.slice();
+  if (teamFilter === 'waiting') members = members.filter(m => (W.get(m.id) || { waiting: [] }).waiting.length).sort((a, b) => W.get(b.id).waiting.length - W.get(a.id).waiting.length);
+  el.innerHTML = `<div class="tf-chips"><button class="nz-tab${teamFilter === 'all' ? ' active' : ''}" onclick="setTeamFilter('all')">Everyone<span class="nz-n">${teamMembers.length}</span></button><button class="nz-tab${teamFilter === 'waiting' ? ' active' : ''}" onclick="setTeamFilter('waiting')">Haven't made all their calls<span class="nz-n">${nWaiting}</span></button></div>`
+    + (teamFilter === 'waiting' && !members.length ? '<div class="card nz-empty" style="padding:28px">Everyone is up to date with their calls. 🎉</div>' : '')
+    + `<div class="tm-grid">` +
+    members.map(m=>{
       const col = avColor(m.name);
       const ini = m.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
       let assigned = getAssignedVisitors(m);
@@ -7362,6 +7532,7 @@ function renderTeamPage() {
           <div class="tm-tile-av" style="background:${col}22;color:${col}">${ini}</div>
           <div class="tm-tile-name">${m.name}</div>
           <div class="tm-tile-role">${m.role||'Connect Team'}</div>
+          ${(() => { const w = W.get(m.id); if (!w) return ''; return w.waiting.length ? `<div class="tm-wait" style="color:#B91C1C">${w.waiting.length} call${w.waiting.length === 1 ? '' : 's'} waiting${w.overdue ? ` · ${w.overdue} over 2 days` : ''}</div>` : `<div class="tm-wait" style="color:#15803D">Up to date with calls</div>`; })()}
           <div class="tm-tile-stats">
             <span class="tm-stat-chip">${assigned.length} assigned</span>
             <span class="tm-stat-chip" style="background:var(--first-bg);color:var(--first);border-color:var(--first-bg)">${calls} calls</span>
@@ -7472,7 +7643,7 @@ function renderPastorPage() {
   el.innerHTML = `
     <div class="pv-head">
       <div><div class="pv-hello">Good ${hr < 12 ? 'morning' : hr < 17 ? 'afternoon' : 'evening'}${currentRole === 'pastor' ? ', Pastor' : ''}</div>
-      <div class="pv-intro">Here's how the connect team is doing. Tap any number to see the names.</div></div>
+      <div class="pv-intro">Here's how the connect team is doing. Tap any number to see the names. <button class="nz-link" onclick="showPage('insights',document.getElementById('insightsNavBtn'))">See the full visitor breakdown →</button></div></div>
       <div class="pv-seg" role="group" aria-label="Time period">${[['week', 'This week'], ['month', 'This month'], ['year', 'This year']].map(([k, t]) => `<button class="${pvPeriod === k ? 'on' : ''}" onclick="setPvPeriod('${k}')">${t}</button>`).join('')}</div>
     </div>
     <section class="pv-card">
