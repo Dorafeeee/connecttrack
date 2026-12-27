@@ -175,6 +175,25 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .sg-acts button{font:inherit;font-size:11px;font-weight:600;padding:0 12px;min-height:32px;border-radius:8px;border:1px solid var(--border);background:#fff;cursor:pointer;color:var(--deep)}
 .sg-acts button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 .sg-reply{font-size:12px;color:var(--ink);background:var(--gold-light);border-radius:8px;padding:8px 10px;margin-top:8px}
+.od-card{background:#fff;border:1px solid #FECACA;border-left:5px solid #DC2626;border-radius:16px;padding:16px 18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(220,38,38,.06)}
+.od-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.od-title{font-family:'Playfair Display','Cormorant Garamond',serif;font-size:20px;font-weight:700;color:#B91C1C}
+.od-sub{font-size:12px;color:var(--ink);margin-top:2px}
+.od-btns .btn{font-size:12px;padding:6px 14px}
+.od-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 22px}
+.od-col-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);margin-bottom:4px;display:flex;gap:6px;align-items:center}
+.od-col-h span{background:#FEE2E2;color:#B91C1C;border-radius:999px;padding:1px 8px;letter-spacing:0}
+.od-row{font:inherit;width:100%;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border:none;border-bottom:1px solid #FDF2F2;background:none;text-align:left;cursor:pointer;min-height:38px}
+.od-days{font-size:11px;font-weight:700;color:#B91C1C;background:#FEF2F2;border-radius:6px;padding:2px 6px;text-align:center}
+.od-days.today{color:#92400E;background:#FEF3C7}
+.od-name{font-size:13px;font-weight:600;color:var(--deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.od-who{font-size:11px;color:var(--mid);white-space:nowrap;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.od-more{margin-top:8px}
+.od-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.od-chip{font-size:11px;background:var(--soft);border-radius:999px;padding:3px 9px;color:var(--ink)}
+.od-chip b{color:#B91C1C}
+.od-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.od-ok span{font-weight:700;margin-right:4px}
 .ts-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .ts-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ts-title{font-size:14px;font-weight:700;color:var(--deep)}
@@ -1449,6 +1468,9 @@ textarea{resize:vertical;min-height:80px}
 
     <!-- Insight banner -->
     <div id="dashInsightBanner"></div>
+
+    <!-- Overdue: calls and follow-ups past due, right at the top -->
+    <div id="dashOverdue"></div>
 
     <!-- KPI row -->
     <div class="kpi-row" id="kpiStrip"></div>
@@ -5809,29 +5831,40 @@ function buildVisitHistoryHtml(v) {
 
 
 function renderDueTodayWidget() {
-  const el = document.getElementById('dueTodayWidget');
-  if(!el) return;
-  const today = new Date().toISOString().slice(0,10);
-  const overdue = tasks.filter(t=>!t.done && t.due < today);
-  const dueToday = tasks.filter(t=>!t.done && t.due===today);
-  if(!overdue.length && !dueToday.length) { el.innerHTML=''; return; }
-  const items = [...overdue, ...dueToday];
-  el.innerHTML = `<div style="background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border:1px solid #FCD34D;border-radius:16px;padding:16px 18px;margin-bottom:18px">
-    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:#92400E;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
-      <span>Follow-ups Due</span>
-      <button class="btn btn-outline" style="font-size:11px;padding:4px 12px" onclick="showPage('followups',document.querySelector('[onclick*=followups]'))">View all</button>
-    </div>
-    ${items.slice(0,4).map(t=>{
-      const v = visitors.find(x=>x.id===t.visitorId);
-      const isOverdue = t.due < today;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:white;border-radius:10px;margin-bottom:6px;border:1px solid #FCD34D;cursor:pointer" onclick="openVisitorModal(${t.visitorId})">
-        <div style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:${isOverdue?'#FEE2E2':'#FEF9C3'};color:${isOverdue?'#DC2626':'#92400E'};flex-shrink:0">${isOverdue?'Overdue':'Today'}</div>
-        <div style="flex:1;font-size:12px;font-weight:600">${v?v.firstName+' '+v.lastName:'Unknown'}</div>
-        <div style="font-size:10px;color:var(--mid)">${t.type}</div>
-      </div>`;
-    }).join('')}
-    ${items.length>4?`<div style="font-size:11px;color:var(--mid);text-align:center;padding:4px">+${items.length-4} more</div>`:''}
-  </div>`;
+  const old = document.getElementById('dueTodayWidget'); if (old) old.innerHTML = '';   // moved into the Overdue panel at the top
+  const el = document.getElementById('dashOverdue'); if (!el) return;
+  const today = ctLocalDay(new Date()), t0 = new Date(today + 'T12:00:00');
+  const daysSince = d => Math.round((t0 - new Date(d + 'T12:00:00')) / 864e5);
+  const nameOf = id => (teamMembers.find(m => m.id === id) || {}).name;
+  // calls: visited in the last 30 days, not called since, 2+ days ago
+  const contacted = contactedSinceLatestVisit();
+  const calls = campusVisitors().filter(v => !v.isWorker && !contacted.has(v.id)).map(v => ({ v, d: daysSince(vLastDay(v)) }))
+    .filter(x => x.d >= 2 && x.d <= 30).sort((a, b) => b.d - a.d);
+  // follow-up tasks past due (and due today)
+  const fu = tasks.filter(t => t && !t.done && t.due && t.due <= today).map(t => ({ t, v: visitors.find(x => x.id === t.visitorId), d: daysSince(t.due) }))
+    .sort((a, b) => b.d - a.d);
+  const fuLate = fu.filter(x => x.d > 0).length, fuToday = fu.length - fuLate;
+  const banner = document.getElementById('dashInsightBanner');
+  if (banner) banner.style.display = (calls.length || fu.length) ? 'none' : '';   // the panel says it all
+  if (!calls.length && !fu.length) {
+    el.innerHTML = `<div class="od-ok"><span>✓</span> Nothing overdue: every visitor from the last 30 days has been called within 2 days, and no follow-ups are late.</div>`; return;
+  }
+  window._odCalls = calls.map(x => x.v.id);
+  const byCaller = {}; calls.forEach(x => { const n = (x.v.assignedMemberIds || []).map(nameOf).filter(Boolean)[0] || 'No caller'; byCaller[n] = (byCaller[n] || 0) + 1; });
+  const callerChips = Object.entries(byCaller).sort((a, b) => b[1] - a[1]).map(([n, c]) => `<span class="od-chip">${n} <b>${c}</b></span>`).join('');
+  const late = d => d === 0 ? 'today' : d === 1 ? '1 day' : d + ' days';
+  el.innerHTML = `<div class="od-card">
+    <div class="od-head"><div><div class="od-title">Overdue</div><div class="od-sub">${calls.length ? `${calls.length} visitor${calls.length === 1 ? '' : 's'} not called after 2 days` : ''}${calls.length && fu.length ? ' · ' : ''}${fuLate ? `${fuLate} follow-up${fuLate === 1 ? '' : 's'} late` : ''}${fuToday ? `${fuLate ? ', ' : ''}${fuToday} due today` : ''}</div></div>
+      <div class="od-btns"><button class="btn btn-outline" onclick="teamFilter='waiting';showPage('team',document.querySelector(&quot;.nav-item[onclick*='team']&quot;))">By caller</button></div></div>
+    <div class="od-cols">
+      ${calls.length ? `<div class="od-col"><div class="od-col-h">Calls overdue <span>${calls.length}</span></div>
+        ${calls.slice(0, 6).map(x => `<button class="od-row" onclick="openVisitorModal(${x.v.id})"><span class="od-days">${late(x.d)}</span><span class="od-name">${x.v.firstName || ''} ${x.v.lastName || ''}</span><span class="od-who">${(x.v.assignedMemberIds || []).map(nameOf).filter(Boolean).join(', ') || '<i>No caller</i>'}</span></button>`).join('')}
+        ${calls.length > 6 ? `<button class="nz-link od-more" onclick="pvShowList('Calls overdue (not called after 2 days)', window._odCalls)">See all ${calls.length} →</button>` : ''}
+        <div class="od-chips">${callerChips}${byCaller['No caller'] && canManageLogins() ? `<button class="nz-link" style="font-size:11px" onclick="openShareUnassigned()">Give them a caller →</button>` : ''}</div></div>` : ''}
+      ${fu.length ? `<div class="od-col"><div class="od-col-h">Follow-ups due <span>${fu.length}</span></div>
+        ${fu.slice(0, 6).map(x => `<button class="od-row" onclick="${x.v ? `openVisitorModal(${x.v.id})` : `showPage('followups',document.querySelector('[onclick*=followups]'))`}"><span class="od-days${x.d === 0 ? ' today' : ''}">${x.d === 0 ? 'today' : late(x.d)}</span><span class="od-name">${x.v ? (x.v.firstName || '') + ' ' + (x.v.lastName || '') : 'Visitor'}</span><span class="od-who">${x.t.type || 'Follow-up'}${x.t.memberId && nameOf(x.t.memberId) ? ' · ' + nameOf(x.t.memberId) : ''}</span></button>`).join('')}
+        <button class="nz-link od-more" onclick="showPage('followups',document.querySelector('[onclick*=followups]'))">Open Follow-ups →</button></div>` : ''}
+    </div></div>`;
 }
 
 // ── CAMPUS ──
