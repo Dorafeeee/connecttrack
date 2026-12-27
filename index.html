@@ -4848,7 +4848,32 @@ function closeLogDialog() {
 }
 
 // ── VISITOR MODAL ──
+// Growth Track Lead: contact details and Growth Track stage only
+function setGrowthStage(visitorId, key) {
+  const v = visitors.find(x => x.id === visitorId); if (!v) return;
+  v.growthTrackStage = key; if (key) v.growthTrack = 'yes';
+  fbSave('visitors', visitors);
+  addAudit('+', 'Growth Track Stage', `${v.firstName} ${v.lastName} set to ${key}`);
+  refreshAll(); openGtContact(visitorId);
+  showToast('✓', 'Stage updated', `${v.firstName} is now: ${(GT_STAGES.find(s => s.key === key) || {}).label}`);
+}
+function openGtContact(id) {
+  const v = visitors.find(x => x.id === id); if (!v) return;
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const phone = v.phone || '', wa = waNumber(phone), cur = getGrowthStage(v);
+  const row = (label, val) => `<div style="padding:10px 0;border-bottom:1px solid #F1F5F9"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid)">${label}</div><div style="font-size:14px;color:var(--deep);margin-top:3px;word-break:break-word">${val}</div></div>`;
+  showInfoModal({
+    badge: 'Growth Track',
+    title: esc(`${v.firstName || ''} ${v.lastName || ''}`.trim()),
+    body: row('Phone', phone ? `${esc(phone)}<div style="display:flex;gap:8px;margin-top:8px"><a class="ml-btn call" href="tel:${phone.replace(/[^\d+]/g, '')}">Call</a>${wa ? `<a class="ml-btn wa" target="_blank" rel="noopener" href="https://wa.me/${wa}">WhatsApp</a>` : ''}</div>` : '<span style="color:var(--mid)">Not given</span>')
+      + row('Email', v.email ? `<a href="mailto:${esc(v.email)}">${esc(v.email)}</a>` : '<span style="color:var(--mid)">Not given</span>')
+      + `<div style="padding-top:12px"><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mid);margin-bottom:8px">Growth Track stage</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${GT_STAGES.map(s => `<button class="nz-tab${cur === s.key ? ' active' : ''}" onclick="setGrowthStage(${v.id},'${s.key}')">${s.label}</button>`).join('')}</div></div>`,
+    secondary: { label: 'Close' },
+  });
+}
 function openVisitorModal(id) {
+  if (currentRole === 'growth-track') return openGtContact(id);
   const v = visitors.find(x=>x.id===id);
   if (!v) return;
   activeModalId = id;
@@ -6016,6 +6041,7 @@ function exportGrowthTrack(stageKey) {
     ['Visits', v => v.visitCount || 1], ['Visitor type', v => vCameBack(v) || v.visitType === 'second' ? 'Second timer / returning' : 'First timer'],
     ['How they heard about Petra', v => v.howHeard], ['Connect team caller', caller], ['Growth Track stage', stageLbl]];
   const esc = x => { const t = String(x == null ? '' : x); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  if (currentRole === 'growth-track') cols.splice(0, cols.length, ...cols.filter(c => ['First name', 'Last name', 'Phone', 'Email', 'Growth Track stage'].includes(c[0])));
   // phone numbers as ="0803…" so Excel keeps the leading 0
   const cell = (c, v) => { const val = c[1](v); return c[0] === 'Phone' && val ? '="' + String(val).replace(/"/g, '') + '"' : esc(val); };
   const csv = '\ufeff' + [cols.map(c => c[0]).join(','), ...rows.map(v => cols.map(c => cell(c, v)).join(','))].join('\r\n');
@@ -6061,7 +6087,7 @@ function renderGrowthPage() {
     const cardsHtml = cards.length ? cards.map(v=>`
       <div class="pipeline-card" onclick="openVisitorModal(${v.id})">
         <div class="pipeline-card-name">${v.firstName} ${v.lastName}</div>
-        <div class="pipeline-card-meta">${v.phone || ''}${vLastDay(v) ? ' · visited ' + new Date(vLastDay(v) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</div>
+        <div class="pipeline-card-meta">${v.phone || ''}${vLastDay(v) && currentRole !== 'growth-track' ? ' · visited ' + new Date(vLastDay(v) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</div>
         ${s.next ? `<div class="pipeline-card-actions" onclick="event.stopPropagation()">
           <button class="pipeline-advance" style="background:${s.color};color:white" onclick="advanceGrowthStage(${v.id})">Move to ${GT_STAGES.find(x=>x.key===s.next).label} →</button>
         </div>` : '<div style="font-size:10px;color:#059669;font-weight:600;margin-top:6px">Completed journey</div>'}
