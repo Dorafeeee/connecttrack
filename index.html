@@ -49,6 +49,8 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .nav-item:hover{background:rgba(255,255,255,.05);color:rgba(255,255,255,.8)}
 .nav-item.active{background:rgba(212,160,23,.12);color:var(--gold-mid);font-weight:500}
 .nav-icon{display:flex;align-items:center;justify-content:center;width:16px;height:16px;flex-shrink:0}
+/* Safari shrinks an svg with no size of its own to nothing inside a flex box */
+.nav-icon svg{width:16px;height:16px;display:block;flex-shrink:0}
 
 /* ── SIDEBAR: TEAM CLICKABLE ── */
 .sb-member-clickable{cursor:pointer}
@@ -6292,6 +6294,15 @@ function applyRoleRestrictions() {
     if (isPastor && ['Register Visitor','Team Members','Follow-ups'].includes(text)) btn.style.display='none';
     // Growth Track Lead: only the Growth Track board (and Suggestions)
     if (isGT && !['Growth Track','Suggestions'].includes(text)) btn.style.display='none';
+  });
+  // section headings: callers and the Growth Track Lead get one plain list (no "Management"), and an empty heading is hidden
+  const navEls = [...document.querySelectorAll('nav.nav > *')];
+  navEls.forEach((el, i) => {
+    if (!el.classList.contains('nav-section-label')) return;
+    let items = 0;
+    for (let j = i + 1; j < navEls.length && !navEls[j].classList.contains('nav-section-label'); j++) if (navEls[j].style.display !== 'none') items++;
+    const isMgmt = /management/i.test(el.textContent);
+    el.style.display = (!items && !(isTeamMember || isGT)) || (isMgmt && (isTeamMember || isGT)) ? 'none' : '';
   });
   const imp = document.getElementById('importSheetBtn'); if (imp) imp.style.display = (isTeamMember || isGT) ? 'none' : '';
   // the Growth Track Lead doesn't need visitor search, Register Visitor or notifications
