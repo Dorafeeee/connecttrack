@@ -150,6 +150,8 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .in-top{font-size:12px;color:var(--ink);margin-top:10px;line-height:1.7}
 @media (max-width:640px){.page table.in-table{display:table}.in-bar{grid-template-columns:112px minmax(0,1fr) 72px}.in-card{padding:16px}.in-num{font-size:24px}}
 .tf-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tm-status{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.03em;padding:3px 9px;border-radius:999px;margin-top:6px}
+.tm-status i{width:6px;height:6px;border-radius:50%;display:inline-block}
 .tm-wait{font-size:11px;font-weight:700;margin-top:6px}
 .sg-wrap{max-width:760px}
 .sg-form{padding:20px 22px;margin-bottom:18px}
@@ -3825,6 +3827,11 @@ function applyOffLogins(roles) {
     return { email: String(r.email || builtIn || '').toLowerCase(), name: r.name || (builtIn && CT_ROLE_MAP[builtIn].name) || '' };
   });
 }
+function memberStatus(m) {
+  if (loginIsOff(m)) return { key: 'off', label: 'Switched off', bg: '#FEE2E2', col: '#B91C1C', order: 2 };
+  if (m.assign === 'paused') return { key: 'paused', label: 'Paused', bg: '#FEF3C7', col: '#92400E', order: 1 };
+  return { key: 'active', label: 'Active', bg: '#DCFCE7', col: '#166534', order: 0 };
+}
 function loginIsOff(m) {
   if (!m) return false;
   if (m.loginOff) return true;
@@ -3853,17 +3860,19 @@ function openShareUnassigned() {
     extra[m.id] = (extra[m.id] || 0) + 1; extra['t' + m.id] = Date.now() + i;
     plan.push([v, m]);
   });
-  const rows = teamMembers.map(m => ({ m, now: callerLoad(m), add: extra[m.id] || 0 }))
-    .sort((a, b) => (b.now + b.add) - (a.now + a.add));
+  const rows = teamMembers.map(m => ({ m, now: callerLoad(m), add: extra[m.id] || 0, st: memberStatus(m) }))
+    .sort((a, b) => a.st.order - b.st.order || (b.now + b.add) - (a.now + a.add));
   const max = Math.max(1, ...rows.map(r => r.now + r.add));
   const body = `<div style="font-size:13px;color:var(--mid);line-height:1.6;margin-bottom:12px">${list.length
       ? `<b>${list.length}</b> visitor${list.length === 1 ? '' : 's'} from the last 30 days ${list.length === 1 ? 'has' : 'have'} no caller. Here's how they'd be shared so everyone ends up with a similar number:`
       : 'Everyone from the last 30 days already has a caller. Here is each caller’s current load:'}</div>
-    ${rows.map(r => `<div style="display:grid;grid-template-columns:100px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:12px;margin-bottom:8px">
-      <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.m.name}${r.m.assign === 'paused' ? ' <span style="color:var(--mid);font-weight:500">(paused)</span>' : ''}</span>
+    ${rows.map(r => `<div style="display:grid;grid-template-columns:120px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:12px;margin-bottom:8px">
+      <span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.m.name}${r.st.key !== 'active' ? `<span style="display:block;font-size:10px;font-weight:700;color:${r.st.col}">${r.st.label}</span>` : ''}</span>
       <div style="height:10px;background:#F1F5F9;border-radius:99px;overflow:hidden;display:flex"><div style="width:${r.now / max * 100}%;background:#94A3B8"></div><div style="width:${r.add / max * 100}%;background:var(--gold)"></div></div>
       <span style="text-align:right">${r.now}${r.add ? ` <b style="color:var(--gold-dark)">+${r.add}</b>` : ''}</span></div>`).join('')}
-    <div style="font-size:11px;color:var(--mid);margin-top:10px">Grey: visitors they already have from the last 30 days · Gold: new ones. Callers set to “Paused” get none. New visitors are shared out the same way automatically.</div>`;
+    <div style="font-size:11px;color:var(--mid);margin-top:10px">${plan.length
+      ? 'Grey: visitors each caller already has from the last 30 days. Gold: the new ones they’d get now.'
+      : 'Each bar shows how many visitors that caller has from the last 30 days.'} Paused and switched-off callers get no new visitors. New visitors are always shared out this way automatically.</div>`;
   showInfoModal({ badge: 'Fair assignment', title: 'Share out unassigned visitors', body,
     primary: plan.length ? { label: `Assign ${plan.length} visitor${plan.length === 1 ? '' : 's'}`, action: () => {
       const now = new Date().toISOString();
@@ -4177,8 +4186,13 @@ function refreshLoginsList() {
 // The team member linked to a login (by login email, or by name)
 function memberForLogin(rec) {
   const email = String(rec.email || '').toLowerCase();
-  return teamMembers.find(m => String(m.loginEmail || '').toLowerCase() === email)
-      || teamMembers.find(m => rec.name && ctPersonKey(m.name) === ctPersonKey(rec.name)) || null;
+  return (email && teamMembers.find(m => String(m.loginEmail || '').toLowerCase() === email))
+      || (rec.name && teamMembers.find(m => ctPersonKey(m.name) === ctPersonKey(rec.name))) || null;
+}
+// Fill in the email and name of a login record that only has a key (older switched-off records)
+function loginRecFull(key, r) {
+  const builtIn = Object.keys(CT_ROLE_MAP).find(e => ctEmailKey(e) === key);
+  return { ...r, email: r.email || builtIn || '', name: r.name || (builtIn && CT_ROLE_MAP[builtIn].name) || '' };
 }
 // Switched off → paused for new visitors. Switched back on → back to how they were.
 function syncMemberWithLogin(rec, active) {
@@ -4193,15 +4207,23 @@ function reconcileSwitchedOffLogins() {
   if (!fbDb || !canManageLogins()) return;
   fbDb.ref('connecttrack/userRoles').once('value').then(snap => {
     const roles = snap.val() || {}; let changed = [];
-    Object.values(roles).forEach(r => { if (r && r.active === false) { const m = syncMemberWithLogin(r, false); if (m) changed.push(m.name); } });
-    if (changed.length) { fbSave('teamMembers', teamMembers); addAudit('⏸', 'Callers Paused', `${changed.join(', ')} paused for new visitors because their login is switched off`); if (typeof renderTeamPage === 'function') renderTeamPage(); }
+    applyOffLogins(roles);
+    Object.entries(roles).forEach(([k, r]) => { if (r && r.active === false) { const m = syncMemberWithLogin(loginRecFull(k, r), false); if (m) changed.push(m.name); } });
+    // Undo a wrong "switched off" flag: someone marked off whose login is actually on
+    teamMembers.forEach(m => {
+      if (!m.loginOff) return;
+      const em = String(m.loginEmail || '').toLowerCase();
+      const stillOff = ctOffLogins.some(o => (em && o.email === em) || (o.name && ctPersonKey(o.name) === ctPersonKey(m.name)));
+      if (!stillOff) { m.assign = m.assignBeforeOff && m.assignBeforeOff !== 'paused' ? m.assignBeforeOff : (m.assignBeforeOff || 'both'); delete m.loginOff; delete m.assignBeforeOff; changed.push(m.name + ' (login is on again)'); }
+    });
+    if (changed.length) { fbSave('teamMembers', teamMembers); addAudit('⏸', 'Caller Status Updated', `Matched to their logins: ${changed.join(', ')}`); if (typeof renderTeamPage === 'function') renderTeamPage(); }
   }).catch(() => {});
 }
 
 function setLoginActive(key, active) {
   const existing = ctUserRoles[key];
   const builtInEmail = Object.keys(CT_ROLE_MAP).find(e => ctEmailKey(e) === key);
-  const rec = existing || { email: builtInEmail, name: CT_ROLE_MAP[builtInEmail].name, role: CT_ROLE_MAP[builtInEmail].role, builtIn: true };
+  const rec = existing ? loginRecFull(key, existing) : { email: builtInEmail, name: CT_ROLE_MAP[builtInEmail].name, role: CT_ROLE_MAP[builtInEmail].role, builtIn: true };
   if (!active && !confirm(`Switch off the login for ${rec.name}? They won't be able to sign in, and they won't be given any new visitors, until it's switched back on.`)) return;
   fbDb.ref('connecttrack/userRoles/' + key).set({ ...rec, active, updatedBy: currentUser, updatedAt: new Date().toISOString() })
     .then(() => {
@@ -7534,9 +7556,12 @@ function renderTeamPage() {
   const thisYear = new Date().getFullYear();
   const W = new Map(callersWaiting().map(r => [r.m.id, r]));
   const nWaiting = [...W.values()].filter(r => r.waiting.length).length;
-  let members = teamMembers.slice();
+  // Active first (most visitors assigned at the top), then paused, then switched off
+  const nAssigned = new Map(teamMembers.map(m => [m.id, getAssignedVisitors(m).length]));
+  let members = teamMembers.slice().sort((a, b) => memberStatus(a).order - memberStatus(b).order || nAssigned.get(b.id) - nAssigned.get(a.id) || a.name.localeCompare(b.name));
+  if (teamFilter === 'paused' || teamFilter === 'off') members = members.filter(m => memberStatus(m).key === teamFilter);
   if (teamFilter === 'waiting') members = members.filter(m => (W.get(m.id) || { waiting: [] }).waiting.length).sort((a, b) => W.get(b.id).waiting.length - W.get(a.id).waiting.length);
-  el.innerHTML = `<div class="tf-chips"><button class="nz-tab${teamFilter === 'all' ? ' active' : ''}" onclick="setTeamFilter('all')">Everyone<span class="nz-n">${teamMembers.length}</span></button><button class="nz-tab${teamFilter === 'waiting' ? ' active' : ''}" onclick="setTeamFilter('waiting')">Haven't made all their calls<span class="nz-n">${nWaiting}</span></button></div>`
+  el.innerHTML = `<div class="tf-chips"><button class="nz-tab${teamFilter === 'all' ? ' active' : ''}" onclick="setTeamFilter('all')">Everyone<span class="nz-n">${teamMembers.length}</span></button><button class="nz-tab${teamFilter === 'waiting' ? ' active' : ''}" onclick="setTeamFilter('waiting')">Haven't made all their calls<span class="nz-n">${nWaiting}</span></button>${['paused', 'off'].map(k => { const n = teamMembers.filter(m => memberStatus(m).key === k).length; return n ? `<button class="nz-tab${teamFilter === k ? ' active' : ''}" onclick="setTeamFilter('${k}')">${k === 'off' ? 'Switched off' : 'Paused'}<span class="nz-n">${n}</span></button>` : ''; }).join('')}</div>`
     + (teamFilter === 'waiting' && !members.length ? '<div class="card nz-empty" style="padding:28px">Everyone is up to date with their calls. 🎉</div>' : '')
     + `<div class="tm-grid">` +
     members.map(m=>{
@@ -7566,6 +7591,7 @@ function renderTeamPage() {
           <div class="tm-tile-av" style="background:${col}22;color:${col}">${ini}</div>
           <div class="tm-tile-name">${m.name}</div>
           <div class="tm-tile-role">${m.role||'Connect Team'}</div>
+          ${(() => { const st = memberStatus(m); return `<span class="tm-status" style="background:${st.bg};color:${st.col}"><i style="background:${st.col}"></i>${st.label}</span>`; })()}
           ${(() => { const w = W.get(m.id); if (!w) return ''; return w.waiting.length ? `<div class="tm-wait" style="color:#B91C1C">${w.waiting.length} call${w.waiting.length === 1 ? '' : 's'} waiting${w.overdue ? ` · ${w.overdue} over 2 days` : ''}</div>` : `<div class="tm-wait" style="color:#15803D">Up to date with calls</div>`; })()}
           <div class="tm-tile-stats">
             <span class="tm-stat-chip">${assigned.length} assigned</span>
