@@ -194,6 +194,10 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 .od-chip b{color:#B91C1C}
 .od-ok{background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
 .od-ok span{font-weight:700;margin-right:4px}
+.gt-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.gt-search{flex:1 1 220px;min-width:0;font:inherit;font-size:13px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff}
+.gt-period{display:flex;gap:6px;flex-wrap:wrap}
+.gt-export{display:inline-flex;align-items:center;gap:8px;min-height:40px}
 .ts-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .ts-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .ts-title{font-size:14px;font-weight:700;color:var(--deep)}
@@ -1712,8 +1716,13 @@ textarea{resize:vertical;min-height:80px}
     <div class="pipeline-header">
       <div style="font-size:12px;color:var(--mid)">Track members through the discipleship journey</div>
       <div style="display:flex;gap:8px">
-        <span style="font-size:11px;color:var(--mid);align-self:center">Move members forward by clicking Advance</span>
+        <span style="font-size:11px;color:var(--mid);align-self:center">Tap “Move to …” on a card when someone reaches the next stage</span>
       </div>
+    </div>
+    <div class="gt-bar">
+      <input type="search" id="gtSearch" class="gt-search" placeholder="Search name or phone…" oninput="renderGrowthPage()" aria-label="Search Growth Track">
+      <div class="gt-period" id="gtPeriod"></div>
+      <button class="btn btn-gold gt-export" onclick="exportGrowthTrack()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5v8M3.8 6.5L7 9.7l3.2-3.2M2 12.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Export to Excel</button>
     </div>
     <div id="growthFunnel"></div>
     <div id="growthPipeline"></div>
@@ -2788,6 +2797,7 @@ function init() {
   reconcileSwitchedOffLogins();
   updateMyListNav();
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
+  else if (currentRole === 'growth-track') showPage('growth', document.querySelector(".nav-item[onclick*=\"'growth'\"]"));
   else if (currentRole === 'pastor') showPage('pastor', document.querySelector(".nav-item[onclick*=\"'pastor'\"]"));
   setTimeout(maybeShowWhatsNew, 1200);
   setTimeout(maybeShowWelcome, 2600);
@@ -2823,8 +2833,8 @@ function applyRoleRestrictions() {
   // Show role badge in topbar
   const badge = document.getElementById('roleBadge');
   if (badge) {
-    const labels = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor' };
-    const cls = { admin:'role-admin', 'connect-head':'role-connect-head', 'team-member':'role-team-member', pastor:'role-pastor' };
+    const labels = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor', 'growth-track':'Growth Track Lead' };
+    const cls = { admin:'role-admin', 'connect-head':'role-connect-head', 'team-member':'role-team-member', pastor:'role-pastor', 'growth-track':'role-pastor' };
     badge.textContent = labels[currentRole] || currentRole;
     badge.className = 'role-badge ' + (cls[currentRole]||'role-admin');
     badge.style.display = 'inline-flex';
@@ -4053,7 +4063,7 @@ async function processSubmissions(subs) {
 // ── MANAGE LOGINS (Admin + Connect Head) ──
 const ctEmailKey = email => String(email||'').toLowerCase().replace(/\./g, ',');
 const canManageLogins = () => currentRole === 'admin' || currentRole === 'connect-head';
-const ROLE_LABELS = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor' };
+const ROLE_LABELS = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor', 'growth-track':'Growth Track Lead' };
 let ctUserRoles = {};
 
 // Passwords live in /loginSecrets, outside /connecttrack, so only Admin and Connect Head can read them.
@@ -4082,7 +4092,7 @@ async function loadPasswords() {
   return out;
 }
 function canSeePasswordOf(role) {
-  return currentRole === 'admin' ? role !== 'admin' : currentRole === 'connect-head' ? role === 'team-member' : false;
+  return currentRole === 'admin' ? role !== 'admin' : currentRole === 'connect-head' ? (role === 'team-member' || role === 'growth-track') : false;
 }
 function loginMessage(name, user, pass) {
   return `Hi ${String(name || user).split(' ')[0]}, here are your ConnectTrack login details:\nLink: ${location.origin}\nUsername: ${user}\nPassword: ${pass}`;
@@ -4155,7 +4165,7 @@ function suggestUsername() {
 function openLoginsModal() {
   if (!canManageLogins()) return;
   const roleSel = document.getElementById('nlRole');
-  const roles = currentRole === 'admin' ? ['team-member','pastor','connect-head','admin'] : ['team-member','pastor'];
+  const roles = currentRole === 'admin' ? ['team-member','pastor','growth-track','connect-head','admin'] : ['team-member','pastor','growth-track'];
   roleSel.innerHTML = roles.map(r=>`<option value="${r}">${ROLE_LABELS[r]}</option>`).join('');
   ['nlName','nlUser'].forEach(id=>{ const el=document.getElementById(id); el.value=''; delete el.dataset.touched; });
   document.getElementById('nlPass').value = genTempPassword();
@@ -4328,7 +4338,7 @@ async function createLogin() {
   if (!canManageLogins()) return fail('Only an Admin or Connect Head can create logins.');
   if (!name || !user) return fail('Enter a name and a username.');
   if (pass.length < 6) return fail('The password needs at least 6 characters.');
-  if (currentRole !== 'admin' && !['team-member','pastor'].includes(role)) return fail('Only an Admin can create that role.');
+  if (currentRole !== 'admin' && !['team-member','pastor','growth-track'].includes(role)) return fail('Only an Admin can create that role.');
   const email = user + '@petra.ct', key = ctEmailKey(email);
   if (CT_ROLE_MAP[email] || ctUserRoles[key]) return fail(`The username "${user}" is already taken. Try ${user}2.`);
   const btn = document.getElementById('nlCreateBtn');
@@ -5982,11 +5992,47 @@ function advanceGrowthStage(visitorId) {
   showToast('✓','Stage updated', `${v.firstName} is now: ${stage.next}`);
 }
 
+let gtPeriod = 'all', gtShown = {};
+function setGtPeriod(p) { gtPeriod = p; renderGrowthPage(); }
+function gtPool() {
+  const q = (document.getElementById('gtSearch')?.value || '').toLowerCase().trim();
+  const now = new Date(), mk = ctLocalDay(now).slice(0, 7);
+  const since = gtPeriod === '30' ? ctLocalDay(new Date(Date.now() - 30 * 864e5)) : gtPeriod === 'month' ? mk + '-01' : gtPeriod === 'year' ? mk.slice(0, 4) + '-01-01' : '';
+  return campusVisitors().filter(v => getGrowthStage(v))
+    .filter(v => !since || vLastDay(v) >= since)
+    .filter(v => !q || `${v.firstName} ${v.lastName}`.toLowerCase().includes(q) || String(v.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '§'))
+    .sort((a, b) => vLastDay(b).localeCompare(vLastDay(a)));
+}
+function gtMoreCol(k) { gtShown[k] = (gtShown[k] || 40) + 40; renderGrowthPage(); }
+// Download the people on the board (with the current search and period) as a spreadsheet
+function exportGrowthTrack(stageKey) {
+  const rows = gtPool().filter(v => !stageKey || getGrowthStage(v) === stageKey);
+  if (!rows.length) return showToast('!', 'Nothing to export', 'No one matches the current filters');
+  const caller = v => (v.assignedMemberIds || []).map(id => (teamMembers.find(m => m.id === id) || {}).name).filter(Boolean).join(', ') || v.assignedCallerName || '';
+  const stageLbl = v => (GT_STAGES.find(s => s.key === getGrowthStage(v)) || {}).label || '';
+  const cols = [['First name', v => v.firstName], ['Last name', v => v.lastName], ['Phone', v => v.phone], ['Email', v => v.email],
+    ['Gender', v => v.gender], ['Age group', v => v.ageGroup], ['Marital status', v => v.maritalStatus], ['Employment', v => v.employmentStatus],
+    ['Area / address', v => [v.address, v.city, v.state].filter(Boolean).join(', ')], ['First visit', v => vFirstDay(v)], ['Latest visit', v => vLastDay(v)],
+    ['Visits', v => v.visitCount || 1], ['Visitor type', v => vCameBack(v) || v.visitType === 'second' ? 'Second timer / returning' : 'First timer'],
+    ['How they heard about Petra', v => v.howHeard], ['Connect team caller', caller], ['Growth Track stage', stageLbl]];
+  const esc = x => { const t = String(x == null ? '' : x); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  // phone numbers as ="0803…" so Excel keeps the leading 0
+  const cell = (c, v) => { const val = c[1](v); return c[0] === 'Phone' && val ? '="' + String(val).replace(/"/g, '') + '"' : esc(val); };
+  const csv = '\ufeff' + [cols.map(c => c[0]).join(','), ...rows.map(v => cols.map(c => cell(c, v)).join(','))].join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `Petra Lekki - Growth Track${stageKey ? ' - ' + (GT_STAGES.find(s => s.key === stageKey) || {}).label : ''} - ${ctLocalDay(new Date())}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  addAudit('⬇', 'Growth Track Exported', `${rows.length} people exported by ${currentUser || 'user'}`);
+  showToast('✓', `${rows.length} people exported`, 'Open the file in Excel or Google Sheets');
+}
 function renderGrowthPage() {
   const el = document.getElementById('growthPipeline');
   const funnelEl = document.getElementById('growthFunnel');
   if (!el || !funnelEl) return;
-  const pipelineVisitors = visitors.filter(v=>getGrowthStage(v));
+  const per = document.getElementById('gtPeriod');
+  if (per) per.innerHTML = [['all', 'All time'], ['30', 'Last 30 days'], ['month', 'This month'], ['year', 'This year']].map(([k, l]) => `<button class="nz-tab${gtPeriod === k ? ' active' : ''}" onclick="setGtPeriod('${k}')">${l}</button>`).join('');
+  const pipelineVisitors = gtPool();
   const counts = {};
   GT_STAGES.forEach(s=>{ counts[s.key] = pipelineVisitors.filter(v=>getGrowthStage(v)===s.key).length; });
   const total = pipelineVisitors.length || 1;
@@ -6010,19 +6056,21 @@ function renderGrowthPage() {
 
   // Kanban board
   el.innerHTML = `<div class="pipeline-grid">${GT_STAGES.map(s=>{
-    const cards = pipelineVisitors.filter(v=>getGrowthStage(v)===s.key);
+    const all = pipelineVisitors.filter(v=>getGrowthStage(v)===s.key);
+    const lim = gtShown[s.key] || 40, cards = all.slice(0, lim);
     const cardsHtml = cards.length ? cards.map(v=>`
       <div class="pipeline-card" onclick="openVisitorModal(${v.id})">
         <div class="pipeline-card-name">${v.firstName} ${v.lastName}</div>
-        <div class="pipeline-card-meta">${v.phone}</div>
+        <div class="pipeline-card-meta">${v.phone || ''}${vLastDay(v) ? ' · visited ' + new Date(vLastDay(v) + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</div>
         ${s.next ? `<div class="pipeline-card-actions" onclick="event.stopPropagation()">
           <button class="pipeline-advance" style="background:${s.color};color:white" onclick="advanceGrowthStage(${v.id})">Move to ${GT_STAGES.find(x=>x.key===s.next).label} →</button>
         </div>` : '<div style="font-size:10px;color:#059669;font-weight:600;margin-top:6px">Completed journey</div>'}
-      </div>`).join('') : `<div class="pipeline-empty">No members at this stage</div>`;
+      </div>`).join('') + (all.length > cards.length ? `<button class="nz-link" style="margin:8px 0" onclick="gtMoreCol('${s.key}')">Show ${Math.min(40, all.length - cards.length)} more of ${all.length}</button>` : '') : `<div class="pipeline-empty">No members at this stage</div>`;
     return `<div class="pipeline-col">
       <div class="pipeline-col-hdr">
         <div class="pipeline-col-title" style="color:${s.color}">${s.label}</div>
-        <span class="pipeline-col-count" style="background:${s.bg};color:${s.color}">${cards.length}</span>
+        <span class="pipeline-col-count" style="background:${s.bg};color:${s.color}">${all.length}</span>
+        ${all.length ? `<button class="nz-link" style="font-size:11px;margin-left:auto" onclick="exportGrowthTrack('${s.key}')" title="Export this column">Export</button>` : ''}
       </div>
       <div class="pipeline-col-body">${cardsHtml}</div>
     </div>`;
@@ -6199,17 +6247,22 @@ function closeAssignVisitorModal(e) {
 function applyRoleRestrictions() {
   const isTeamMember = currentRole === 'team-member';
   const isPastor = currentRole === 'pastor';
+  const isGT = currentRole === 'growth-track';
   document.querySelectorAll('.nav-item').forEach(btn => {
     const text = btn.textContent.trim();
     // Callers get a short menu: My list, Nudges, All Records, Register Visitor
     if (isTeamMember && !['My list','Nudges','All Records','Register Visitor','Assimilation','Suggestions'].includes(text)) btn.style.display='none';
     if (isPastor && ['Register Visitor','Team Members','Follow-ups'].includes(text)) btn.style.display='none';
+    // Growth Track Lead: only the Growth Track board (and Suggestions)
+    if (isGT && !['Growth Track','Suggestions'].includes(text)) btn.style.display='none';
   });
-  const imp = document.getElementById('importSheetBtn'); if (imp) imp.style.display = isTeamMember ? 'none' : '';
+  const imp = document.getElementById('importSheetBtn'); if (imp) imp.style.display = (isTeamMember || isGT) ? 'none' : '';
+  // the Growth Track Lead doesn't need visitor search, Register Visitor or notifications
+  document.querySelectorAll('.global-search-wrap, .topbar-right .btn-gold, .topbar-right button[onclick*="nudges"]').forEach(el => el.style.display = isGT ? 'none' : '');
   const badge = document.getElementById('roleBadge');
   if (badge) {
-    const labels = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor' };
-    const cls = { admin:'role-admin', 'connect-head':'role-connect-head', 'team-member':'role-team-member', pastor:'role-pastor' };
+    const labels = { admin:'Admin', 'connect-head':'Connect Head', 'team-member':'Team Member', pastor:'Pastor', 'growth-track':'Growth Track Lead' };
+    const cls = { admin:'role-admin', 'connect-head':'role-connect-head', 'team-member':'role-team-member', pastor:'role-pastor', 'growth-track':'role-pastor' };
     badge.textContent = labels[currentRole] || currentRole;
     badge.className = 'role-badge ' + (cls[currentRole]||'role-admin');
     badge.style.display = 'inline-flex';
