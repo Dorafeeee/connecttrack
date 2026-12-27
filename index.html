@@ -2760,6 +2760,7 @@ function init() {
   setupMyNotifications();
   setupPasswordHelpListener();
   setupSuggestionsListener();
+  setupOffLoginsListener();
   reconcileSwitchedOffLogins();
   updateMyListNav();
   if (currentRole === 'team-member') showPage('mylist', document.getElementById('myListNavBtn'));
@@ -3805,8 +3806,33 @@ function callerLastAssigned(m) {
   visitors.forEach(v => { const a = v.assignedAt && v.assignedAt[m.id]; if (a) t = Math.max(t, new Date(a).getTime() || 0); });
   return t;
 }
+// Live list of switched-off logins, checked on every device before anyone is given visitors
+let ctOffLogins = [], ctOffListening = false;
+function setupOffLoginsListener() {
+  if (!fbDb || ctOffListening) return;
+  ctOffListening = true;
+  fbDb.ref('connecttrack/userRoles').on('value', snap => applyOffLogins(snap.val() || {}), () => { ctOffListening = false; });
+}
+let ctOffLoaded = false;
+async function loadOffLogins() {
+  if (ctOffLoaded || !fbDb) return;
+  try { applyOffLogins((await fbDb.ref('connecttrack/userRoles').once('value')).val() || {}); } catch (e) {}
+}
+function applyOffLogins(roles) {
+  ctOffLoaded = true;
+  ctOffLogins = Object.entries(roles).filter(([, r]) => r && r.active === false).map(([k, r]) => {
+    const builtIn = Object.keys(CT_ROLE_MAP).find(e => ctEmailKey(e) === k);
+    return { email: String(r.email || builtIn || '').toLowerCase(), name: r.name || (builtIn && CT_ROLE_MAP[builtIn].name) || '' };
+  });
+}
+function loginIsOff(m) {
+  if (!m) return false;
+  if (m.loginOff) return true;
+  const em = String(m.loginEmail || '').toLowerCase();
+  return ctOffLogins.some(o => (em && o.email === em) || (o.name && ctPersonKey(o.name) === ctPersonKey(m.name)));
+}
 function eligibleCallers(kind) {
-  return teamMembers.filter(m => m.assign !== 'paused' && !m.loginOff && (!m.assign || m.assign === 'both' || m.assign === kind));
+  return teamMembers.filter(m => m.assign !== 'paused' && !loginIsOff(m) && (!m.assign || m.assign === 'both' || m.assign === kind));
 }
 function pickCallerFor(kind, extra) {
   const pool = eligibleCallers(kind);
@@ -3934,6 +3960,7 @@ async function processSubmissions(subs) {
   const ids = Object.keys(subs).filter(id => subs[id] && (subs[id].firstName || subs[id].phone))
                 .sort((a,b) => (subs[a].submittedAt||0) - (subs[b].submittedAt||0));
   if (!ids.length) return;
+  await loadOffLogins();   // know who is switched off before giving anyone visitors
   subsBusy = true;
   const me = fbAuth.currentUser.email;
   const done = [];
@@ -4950,7 +4977,7 @@ const ctNumId = x => (typeof x === 'string' && /^\d+$/.test(x)) ? Number(x) : x;
 function normalizeMemberIds(list) { (list || []).forEach(m => { if (m) m.id = ctNumId(m.id); }); return list; }
 function normalizeVisitorAssign(list) { (list || []).forEach(v => { if (v && Array.isArray(v.assignedMemberIds)) v.assignedMemberIds = v.assignedMemberIds.map(ctNumId); }); return list; }
 function findMember(id) { return teamMembers.find(x => x && (x.id === id || String(x.id) === String(id))) || null; }
-function callerStillAvailable(id) { const m = teamMembers.find(x => x.id === id); return !!m && m.assign !== 'paused' && !m.loginOff; }
+function callerStillAvailable(id) { const m = teamMembers.find(x => x.id === id); return !!m && m.assign !== 'paused' && !loginIsOff(m); }
 
 function saveVisitor(e) {
   e.preventDefault();
@@ -6445,7 +6472,7 @@ function setMlTab(k) { mlTab = k; renderMyList(); }
 // ── CALLS WAITING: per caller, visitors from the last 30 days not called since their latest visit ──
 function callersWaiting() {
   const contacted = contactedSinceLatestVisit(), today = new Date(ctLocalDay(new Date()) + 'T12:00:00');
-  return teamMembers.filter(m => m && m.assign !== 'paused' && !m.loginOff).map(m => {
+  return teamMembers.filter(m => m && m.assign !== 'paused' && !loginIsOff(m)).map(m => {
     const waiting = getAssignedVisitors(m).filter(v => {
       const d = vLastDay(v); if (!d) return false;
       const days = Math.round((today - new Date(d + 'T12:00:00')) / 864e5);
