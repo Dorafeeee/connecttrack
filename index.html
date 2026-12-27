@@ -31,7 +31,7 @@ body{font-family:'DM Sans','Outfit',sans-serif;background:var(--soft);color:var(
 /* ── SIDEBAR ── */
 .sidebar{width:268px;background:var(--deep);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(212,160,23,.2) transparent;transform:translateX(0);transition:transform .3s cubic-bezier(.4,0,.2,1)}
 .sidebar.collapsed{transform:translateX(-268px)}
-.main{flex:1;margin-left:268px;display:flex;flex-direction:column;min-height:100vh;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
+.main{flex:1;min-width:0;margin-left:268px;display:flex;flex-direction:column;min-height:100vh;transition:margin-left .3s cubic-bezier(.4,0,.2,1)}
 .main.expanded{margin-left:0}
 .sidebar::-webkit-scrollbar{width:3px}
 .sidebar::-webkit-scrollbar-thumb{background:rgba(212,160,23,.2);border-radius:2px}
@@ -646,7 +646,8 @@ textarea{resize:vertical;min-height:80px}
 
 /* ── GROWTH TRACK PIPELINE ── */
 .pipeline-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
-.pipeline-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.pipeline-grid{display:grid;grid-template-columns:repeat(7,minmax(220px,1fr));gap:14px;margin-bottom:24px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+.pipeline-grid>.pipeline-col{scroll-snap-align:start}
 .pipeline-col{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden}
 .pipeline-col-hdr{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
 .pipeline-col-title{font-size:12px;font-weight:700;letter-spacing:.03em}
@@ -1293,9 +1294,11 @@ textarea{resize:vertical;min-height:80px}
   .page [style*="grid-template-columns:1fr 380px"],.page [style*="grid-template-columns:1fr 340px"],.page [style*="grid-template-columns:repeat(2,1fr)"],.page [style*="grid-template-columns:repeat(2, 1fr)"]{grid-template-columns:minmax(0,1fr)!important}
   .svc-panel:first-child{border-right:none;border-bottom:1px solid var(--border)}
   /* number tiles: two per row */
-  .kpi-strip,.kpi-row,.stats-grid,.pastor-grid,.mom-grid,.mom-cols,.pipeline-grid,.assim-weeks,.source-grid,.assign-select-grid,.import-service-grid,.mp-stats,.tm-page-stats,
+  .kpi-strip,.kpi-row,.stats-grid,.pastor-grid,.mom-grid,.mom-cols,.assim-weeks,.source-grid,.assign-select-grid,.import-service-grid,.mp-stats,.tm-page-stats,
   .page [style*="grid-template-columns:repeat(3"],.page [style*="grid-template-columns:repeat(4"],.page [style*="grid-template-columns:repeat(5"],.page [style*="grid-template-columns:repeat(6"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .team-grid,.tm-grid{grid-template-columns:minmax(0,1fr)!important}
+  .pipeline-grid{grid-template-columns:repeat(7,82vw)!important}
+  .pipeline-grid>.pipeline-col{min-width:82vw}
   .page *{min-width:0}
   .insight-banner{flex-wrap:wrap;padding:16px}
   .insight-banner>*:last-child{width:100%;justify-content:center}
@@ -1883,7 +1886,10 @@ textarea{resize:vertical;min-height:80px}
       <select class="adv-filter-select" id="advGrowth" onchange="runAdvSearch()">
         <option value="">Any Growth Track status</option>
         <option value="interested">Interested</option>
-        <option value="registered">Registered</option>
+        <option value="class1">Class 1</option>
+        <option value="class2">Class 2</option>
+        <option value="class3">Class 3</option>
+        <option value="class4">Class 4</option>
         <option value="completed">Completed</option>
         <option value="serving">Serving</option>
         <option value="none">Not in pipeline</option>
@@ -5993,13 +5999,17 @@ function renderBirthdayWidget() {
 
 // ── GROWTH TRACK PIPELINE ──
 const GT_STAGES = [
-  { key:'interested', label:'Interested', color:'#F97316', bg:'#FFF7ED', next:'registered' },
-  { key:'registered', label:'Registered', color:'#7C3AED', bg:'#F5F3FF', next:'completed' },
+  { key:'interested', label:'Interested', color:'#F97316', bg:'#FFF7ED', next:'class1' },
+  { key:'class1',     label:'Class 1',    color:'#7C3AED', bg:'#F5F3FF', next:'class2' },
+  { key:'class2',     label:'Class 2',    color:'#6D28D9', bg:'#F5F3FF', next:'class3' },
+  { key:'class3',     label:'Class 3',    color:'#4F46E5', bg:'#EEF2FF', next:'class4' },
+  { key:'class4',     label:'Class 4',    color:'#2563EB', bg:'#EFF6FF', next:'completed' },
   { key:'completed',  label:'Completed',  color:'#0D9488', bg:'#F0FDFA', next:'serving' },
   { key:'serving',    label:'Serving',    color:'#059669', bg:'#F0FDF4', next:null },
 ];
 
 function getGrowthStage(v) {
+  if (v.growthTrackStage === 'registered') return 'class1'; // old stage name, shown as Class 1
   return v.growthTrackStage || (v.growthTrack==='yes' ? 'interested' : null);
 }
 
@@ -6012,9 +6022,9 @@ function advanceGrowthStage(visitorId) {
   visitors[idx].growthTrackStage = stage.next;
   fbSave('visitors', visitors);
   const v = visitors[idx];
-  addAudit('+','Growth Track Advanced', `${v.firstName} ${v.lastName} moved to ${stage.next}`);
+  addAudit('+','Growth Track Advanced', `${v.firstName} ${v.lastName} moved to ${GT_STAGES.find(s => s.key === stage.next).label}`);
   refreshAll();
-  showToast('✓','Stage updated', `${v.firstName} is now: ${stage.next}`);
+  showToast('✓','Stage updated', `${v.firstName} is now in ${GT_STAGES.find(s => s.key === stage.next).label}`);
 }
 
 let gtPeriod = 'all', gtShown = {};
@@ -7785,7 +7795,7 @@ function renderPastorPage() {
   const yv = campusVisitors().filter(v => nzDay(v.dateRaw).startsWith(yr));
   const came = yv.filter(v => (v.visitCount || 1) > 1 || v.visitType === 'second').length;
   const gtInt = yv.filter(v => getGrowthStage(v)).length;
-  const gtReg = yv.filter(v => ['registered', 'completed', 'serving'].includes(getGrowthStage(v))).length;
+  const gtReg = yv.filter(v => ['class1', 'class2', 'class3', 'class4', 'completed', 'serving'].includes(getGrowthStage(v))).length;
   const serving = yv.filter(v => v.isWorker || getGrowthStage(v) === 'serving').length;
   const jr = (label, n, of, color, note) => `<div><div class="pv-jr-top"><span>${label}</span><span><b>${n.toLocaleString()}</b>${of ? ` <span style="color:var(--mid)">· ${Math.round(n / of * 100)}%</span>` : ''}</span></div>
     <div class="pv-track"><div style="height:12px;border-radius:6px;background:${color};width:${of ? Math.max(n ? 2 : 0, Math.round(n / of * 100)) : 100}%"></div></div>${note ? `<div style="font-size:11px;color:var(--mid);margin-top:4px">${note}</div>` : ''}</div>`;
@@ -7840,7 +7850,7 @@ function renderPastorPage() {
           ${jr('First visit', yv.length, 0, 'var(--first)')}
           ${jr('Came back at least once', came, yv.length, 'var(--second)')}
           ${jr('Interested in Growth Track', gtInt, yv.length, 'var(--gold)')}
-          ${jr('Registered for Growth Track', gtReg, yv.length, '#7C3AED', gtReg ? '' : 'Move people forward on the Growth Track page to fill this in')}
+          ${jr('Started Growth Track classes', gtReg, yv.length, '#7C3AED', gtReg ? '' : 'Move people forward on the Growth Track page to fill this in')}
           ${jr('Serving / worker', serving, yv.length, '#059669')}
         </div>
         ${lmFirst.length ? `<p class="pv-callout">Of ${lmFirst.length} first timers in ${lm.toLocaleDateString('en-US', { month: 'long' })}, <b>${lmNot.length} haven't come back yet</b>. <button class="nz-link" onclick="pvShowList('Not back yet',window._pv.lmNot)">See them</button></p>` : ''}
@@ -7855,7 +7865,7 @@ function renderPastorPage() {
         <h2>Needs your attention</h2>
         <button class="pv-row" onclick="pvShowList('Not contacted yet',window._pv.notYet)"><span>${notYet.length} visitor${notYet.length === 1 ? '' : 's'} not contacted yet</span><b style="color:#B91C1C">View</b></button>
         <button class="pv-row" onclick="setNudgeTab('birthdays');showPage('nudges',document.getElementById('nudgeNavBtn'))"><span>${bdays ? bdays.n : 0} birthday${bdays && bdays.n === 1 ? '' : 's'} in the next 7 days</span><b>View</b></button>
-        <button class="pv-row" onclick="pvShowList('Interested in Growth Track, not registered yet',window._pv.gtWaiting)"><span>${gtWaiting.length} interested in Growth Track, not registered yet</span><b>View</b></button>
+        <button class="pv-row" onclick="pvShowList('Interested in Growth Track, not started classes yet',window._pv.gtWaiting)"><span>${gtWaiting.length} interested in Growth Track, not started classes yet</span><b>View</b></button>
         <h3 class="pv-h3">How visitors heard about Petra, ${yr}</h3><div style="font-size:11px;color:var(--mid);margin:-6px 0 10px">From ${srcN.toLocaleString()} visitors who answered</div>
         <div class="pv-src">${srcList.map(([k, n]) => `<div style="width:${n / srcN * 100}%;background:${srcCols[k]}"></div>`).join('')}</div>
         <div class="pv-legend" style="flex-wrap:wrap">${srcList.map(([k, n]) => `<span><i style="background:${srcCols[k]}"></i>${k} ${n / srcN < .01 ? '<1' : Math.round(n / srcN * 100)}%</span>`).join('')}</div>
