@@ -3897,8 +3897,14 @@ function applySubmission(id, s, vis, att) {
     ['email','gender','ageGroup','maritalStatus','dob','address','employmentStatus','prayer','serviceExperience'].forEach(k => fill(match, k, k === 'email' ? email : s[k]));
     if (s.growthTrack === 'yes') match.growthTrack = 'yes'; else fill(match, 'growthTrack', s.growthTrack);
     // their caller is paused or switched off → give them someone available
-    if (!sameDay && !(match.assignedMemberIds || []).some(callerStillAvailable)) { const c = pickCallerFor('second'); if (c) match.assignedMemberIds = [c.id]; }
-    return { kind: sameDay ? 'duplicate' : 'return', visitor: match, day, service, attEntry: sameDay ? null : att[att.length-1] };
+    let caller = null;
+    if (!sameDay) {
+      if (!(match.assignedMemberIds || []).some(callerStillAvailable)) {   // their caller is paused or switched off → someone available
+        caller = pickCallerFor('second');
+        if (caller) { match.assignedMemberIds = [caller.id]; match.assignedAt = Object.assign({}, match.assignedAt || {}, { [caller.id]: new Date(at).toISOString() }); }
+      } else caller = teamMembers.find(m => (match.assignedMemberIds || []).includes(m.id) && callerStillAvailable(m.id)) || null;
+    }
+    return { kind: sameDay ? 'duplicate' : 'return', visitor: match, day, service, caller, attEntry: sameDay ? null : att[att.length-1] };
   }
   const caller = pickCallerFor(s.type === 'second' ? 'second' : 'first');
   const v = {
@@ -3972,12 +3978,13 @@ async function processSubmissions(subs) {
     const svc = d.service === 'special' ? 'special program' : d.service;
     addAudit('+', 'Self Sign-in', d.kind === 'new'
       ? `${n} signed in as a ${d.visitor.visitType === 'second' ? 'Second' : 'First'} Timer (${svc})${d.caller ? ' — assigned to ' + d.caller.name : ''}`
-      : d.kind === 'return' ? `${n} signed in again (${svc}) — now a ${d.visitor.visitCount > 2 ? 'returning visitor' : 'Second Timer'}`
+      : d.kind === 'return' ? `${n} signed in again (${svc}) — now a ${d.visitor.visitCount > 2 ? 'returning visitor' : 'Second Timer'}${d.caller ? ' — call needed from ' + d.caller.name : ''}`
       : `${n} signed in twice today — kept as one visit`);
   });
   _assignSnap = snapAssignments(visitors);
   const byCaller = {};
-  done.forEach(d => { if (d.kind === 'new' && d.caller) (byCaller[d.caller.id] = byCaller[d.caller.id] || []).push(d.visitor); });
+  // new visitors, and people who came back (each return needs a new call), go to their caller's notifications
+  done.forEach(d => { if ((d.kind === 'new' || d.kind === 'return') && d.caller) (byCaller[d.caller.id] = byCaller[d.caller.id] || []).push(d.visitor); });
   sendAssignmentNotifications(byCaller, 'self-signin');
   refreshAll();
   schedulePhoneIndexSync();
