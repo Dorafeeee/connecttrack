@@ -4098,7 +4098,7 @@ async function loadPasswords() {
   return out;
 }
 function canSeePasswordOf(role) {
-  return currentRole === 'admin' ? role !== 'admin' : currentRole === 'connect-head' ? (role === 'team-member' || role === 'growth-track') : false;
+  return currentRole === 'admin' ? role !== 'admin' : currentRole === 'connect-head' ? role === 'team-member' : false;
 }
 function loginMessage(name, user, pass) {
   return `Hi ${String(name || user).split(' ')[0]}, here are your ConnectTrack login details:\nLink: ${location.origin}\nUsername: ${user}\nPassword: ${pass}`;
@@ -4171,7 +4171,7 @@ function suggestUsername() {
 function openLoginsModal() {
   if (!canManageLogins()) return;
   const roleSel = document.getElementById('nlRole');
-  const roles = currentRole === 'admin' ? ['team-member','pastor','growth-track','connect-head','admin'] : ['team-member','pastor','growth-track'];
+  const roles = currentRole === 'admin' ? ['team-member','pastor','growth-track','connect-head','admin'] : ['team-member','pastor'];
   roleSel.innerHTML = roles.map(r=>`<option value="${r}">${ROLE_LABELS[r]}</option>`).join('');
   ['nlName','nlUser'].forEach(id=>{ const el=document.getElementById(id); el.value=''; delete el.dataset.touched; });
   document.getElementById('nlPass').value = genTempPassword();
@@ -4344,7 +4344,7 @@ async function createLogin() {
   if (!canManageLogins()) return fail('Only an Admin or Connect Head can create logins.');
   if (!name || !user) return fail('Enter a name and a username.');
   if (pass.length < 6) return fail('The password needs at least 6 characters.');
-  if (currentRole !== 'admin' && !['team-member','pastor','growth-track'].includes(role)) return fail('Only an Admin can create that role.');
+  if (currentRole !== 'admin' && !['team-member','pastor'].includes(role)) return fail('Only an Admin can create that role.');
   const email = user + '@petra.ct', key = ctEmailKey(email);
   if (CT_ROLE_MAP[email] || ctUserRoles[key]) return fail(`The username "${user}" is already taken. Try ${user}2.`);
   const btn = document.getElementById('nlCreateBtn');
