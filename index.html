@@ -1413,6 +1413,15 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none;box-s
    Small uppercase labels: 11px, .08em tracking. Numbers line up in columns. */
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi-card,.pv-tile,.ml-ov-tile{font-variant-numeric:tabular-nums}
+.ic{flex-shrink:0;display:inline-block;vertical-align:-3px}
+.toast-icon .ic,.audit-icon .ic,.nudge-icon .ic,.modal-close .ic,.od-ok .ic{vertical-align:0}
+.role-ic{display:flex;justify-content:center;margin-bottom:6px;color:var(--gold-dark)}
+.vm-log-entry-type{display:inline-flex;align-items:center;gap:4px}
+.btn-danger-text{background:transparent;color:var(--danger);border:1px solid transparent}
+.btn-danger-text:hover{background:#FEF2F2;border-color:#FECACA}
+.modal-footer{display:flex;align-items:center;gap:var(--sp-2);justify-content:flex-end}
+/* stacked fields get room to breathe (fields side by side in a grid keep the grid gap) */
+.modal-body>.f-group+.f-group,.f-section>.f-group+.f-group{margin-top:var(--sp-4)}
 </style>
 </head>
 <body>
@@ -1465,22 +1474,22 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
 
   <nav class="nav">
     <div class="nav-section-label">Menu</div>
-    <button class="nav-item" id="myListNavBtn" title="My list" onclick="showPage('mylist',this)" style="display:none"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="13" cy="12" r="1.6" fill="currentColor"/></svg></span><span class="sidebar-label">My list</span><span class="nudge-dot" id="myListDot" style="display:none;top:8px;right:12px"></span></button>
-    <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".55"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/></svg></span><span class="sidebar-label">Dashboard</span></button>
-    <button class="nav-item" title="Register Visitor" onclick="showPage('register',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="4.5" r="2.5" fill="currentColor"/><path d="M1 14.5c0-3.038 2.462-5.5 5.5-5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 9.5v5M9.5 12h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="sidebar-label">Register Visitor</span></button>
-    <button class="nav-item" title="All Records" onclick="showPage('records',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="2.5" rx="1.25" fill="currentColor"/><rect x="1" y="6.75" width="10" height="2.5" rx="1.25" fill="currentColor" opacity=".65"/><rect x="1" y="11.5" width="12" height="2.5" rx="1.25" fill="currentColor" opacity=".4"/></svg></span><span class="sidebar-label">All Records</span></button>
+    <button class="nav-item" id="myListNavBtn" title="My list" onclick="showPage('mylist',this)" style="display:none"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h8" /> <path d="M13 12h8" /> <path d="M13 19h8" /> <path d="m3 17 2 2 4-4" /> <path d="m3 7 2 2 4-4" /></svg></span><span class="sidebar-label">My list</span><span class="nudge-dot" id="myListDot" style="display:none;top:8px;right:12px"></span></button>
+    <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /> <rect width="7" height="5" x="14" y="3" rx="1" /> <rect width="7" height="9" x="14" y="12" rx="1" /> <rect width="7" height="5" x="3" y="16" rx="1" /></svg></span><span class="sidebar-label">Dashboard</span></button>
+    <button class="nav-item" title="Register Visitor" onclick="showPage('register',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /> <line x1="19" x2="19" y1="8" y2="14" /> <line x1="22" x2="16" y1="11" y2="11" /></svg></span><span class="sidebar-label">Register Visitor</span></button>
+    <button class="nav-item" title="All Records" onclick="showPage('records',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /> <path d="M3 12h.01" /> <path d="M3 19h.01" /> <path d="M8 5h13" /> <path d="M8 12h13" /> <path d="M8 19h13" /></svg></span><span class="sidebar-label">All Records</span></button>
     <div class="sidebar-section nav-section-label" style="margin-top:8px">Management</div>
-    <button class="nav-item" title="Team Members" onclick="showPage('team',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="5.5" cy="4.5" r="2.5" fill="currentColor"/><path d="M0.5 14.5c0-2.761 2.239-5 5-5s5 2.239 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12.5" cy="4" r="2" fill="currentColor" opacity=".55"/><path d="M11 14.5c0-1.933 1.2-3.6 3-4.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".6"/></svg></span><span class="sidebar-label">Team Members</span></button>
-    <button class="nav-item" title="Pastor's View" onclick="showPage('pastor',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5v13M1.5 8h13" stroke="currentColor" stroke-width="1.2" opacity=".7"/><path d="M2.5 5c1.5 1.2 3.2 1.8 5.5 1.8S11 6.2 12.5 5M2.5 11c1.5-1.2 3.2-1.8 5.5-1.8s3.5.6 5 1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg></span><span class="sidebar-label">Pastor's View</span></button>
-    <button class="nav-item" title="Visitor Breakdown" id="insightsNavBtn" onclick="showPage('insights',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M2.5 13.5V8M6.2 13.5V3M9.9 13.5V6M13.5 13.5v-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span class="sidebar-label">Visitor Breakdown</span></button>
-    <button class="nav-item" title="Growth Track" onclick="showPage('growth',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="3" cy="13" r="1.5" fill="currentColor"/><circle cx="8" cy="8" r="1.5" fill="currentColor" opacity=".7"/><circle cx="13" cy="3" r="1.5" fill="currentColor" opacity=".4"/><path d="M3 13L8 8L13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="sidebar-label">Growth Track</span></button>
-    <button class="nav-item" title="Attendance" onclick="showPage('attendance',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="3" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M1 7h14" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M5 1v4M11 1v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="5.5" cy="10.5" r="1" fill="currentColor" opacity=".7"/><circle cx="8" cy="10.5" r="1" fill="currentColor" opacity=".7"/><circle cx="10.5" cy="10.5" r="1" fill="currentColor"/></svg></span><span class="sidebar-label">Attendance</span></button>
-    <button class="nav-item" title="Adv. Search" onclick="showPage('search',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.4"/><line x1="9.5" y1="9.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="3.5" y1="6" x2="8.5" y2="6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5"/><line x1="6" y1="3.5" x2="6" y2="8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".5"/></svg></span><span class="sidebar-label">Adv. Search</span></button>
-    <button class="nav-item" title="Assimilation" onclick="showPage('assimilation',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M4 6h8M4 9h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="12" cy="9" r="2" fill="currentColor" opacity=".7"/></svg></span><span class="sidebar-label">Assimilation</span></button>
-    <button class="nav-item" title="Follow-ups" onclick="showPage('followups',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="2" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M4 6h8M4 9h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M11 11l1.5 1.5L15 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sidebar-label">Follow-ups</span></button>
-    <button class="nav-item" id="nudgeNavBtn" onclick="showPage('nudges',this)" style="position:relative"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 014.5 4.5v2.5l1 2H2.5l1-2V6A4.5 4.5 0 018 1.5z" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 13a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4"/></svg></span><span class="sidebar-label">Nudges</span><span class="nudge-dot" id="nudgeNavDot" style="display:none;top:8px;right:12px"></span></button>
-    <button class="nav-item" id="suggestNavBtn" onclick="showPage('suggest',this)" style="position:relative"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 00-2.6 8.2c.4.3.6.7.6 1.2v.6h4v-.6c0-.5.2-.9.6-1.2A4.5 4.5 0 008 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.3 14h3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="sidebar-label">Suggestions</span><span class="nudge-dot" id="suggestDot" style="display:none;top:8px;right:12px"></span></button>
-    <button class="nav-item" title="Audit Log" onclick="showPage('audit',this)"><span class="nav-icon"><svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="3" width="11" height="12" rx="1.8" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 1.5h5a1 1 0 011 1V4h-7V2.5a1 1 0 011-1z" fill="currentColor" opacity=".75"/><line x1="5" y1="8" x2="11" y2="8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><line x1="5" y1="11" x2="8.5" y2="11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span><span class="sidebar-label">Audit Log</span></button>
+    <button class="nav-item" title="Team Members" onclick="showPage('team',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></span><span class="sidebar-label">Team Members</span></button>
+    <button class="nav-item" title="Pastor's View" onclick="showPage('pastor',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 9h4" /> <path d="M12 7v5" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9" /> <path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14" /></svg></span><span class="sidebar-label">Pastor's View</span></button>
+    <button class="nav-item" title="Visitor Breakdown" id="insightsNavBtn" onclick="showPage('insights',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /> <path d="M18 17V9" /> <path d="M13 17V5" /> <path d="M8 17v-3" /></svg></span><span class="sidebar-label">Visitor Breakdown</span></button>
+    <button class="nav-item" title="Growth Track" onclick="showPage('growth',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></svg></span><span class="sidebar-label">Growth Track</span></button>
+    <button class="nav-item" title="Attendance" onclick="showPage('attendance',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /> <path d="m9 15 2 2 4-4" /></svg></span><span class="sidebar-label">Attendance</span></button>
+    <button class="nav-item" title="Adv. Search" onclick="showPage('search',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h20" /> <path d="M6 12h12" /> <path d="M9 19h6" /></svg></span><span class="sidebar-label">Adv. Search</span></button>
+    <button class="nav-item" title="Assimilation" onclick="showPage('assimilation',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15" /> <circle cx="18" cy="19" r="3" /> <circle cx="6" cy="5" r="3" /></svg></span><span class="sidebar-label">Assimilation</span></button>
+    <button class="nav-item" title="Follow-ups" onclick="showPage('followups',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></svg></span><span class="sidebar-label">Follow-ups</span></button>
+    <button class="nav-item" id="nudgeNavBtn" onclick="showPage('nudges',this)" style="position:relative"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg></span><span class="sidebar-label">Nudges</span><span class="nudge-dot" id="nudgeNavDot" style="display:none;top:8px;right:12px"></span></button>
+    <button class="nav-item" id="suggestNavBtn" onclick="showPage('suggest',this)" style="position:relative"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></svg></span><span class="sidebar-label">Suggestions</span><span class="nudge-dot" id="suggestDot" style="display:none;top:8px;right:12px"></span></button>
+    <button class="nav-item" title="Audit Log" onclick="showPage('audit',this)"><span class="nav-icon"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></svg></span><span class="sidebar-label">Audit Log</span></button>
   </nav>
 
 
@@ -1504,13 +1513,13 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
 <!-- ══ MAIN ══ -->
 <main class="main">
   <header class="topbar">
-    <button onclick="toggleSidebar()" id="sidebarToggleBtn" style="width:32px;height:32px;border:none;border-radius:10px;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0;padding:0" title="Toggle menu">
+    <button onclick="toggleSidebar()" id="sidebarToggleBtn" aria-label="Menu" style="width:32px;height:32px;border:none;border-radius:10px;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex-shrink:0;padding:0" title="Toggle menu">
       <svg width="18" height="14" viewBox="0 0 18 14" fill="none" style="display:block;flex-shrink:0"><path d="M1 1h16M1 7h16M1 13h16" stroke="var(--deep)" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
     <div class="topbar-title" id="pageTitle">Dashboard</div>
     <div class="global-search-wrap">
       <div class="global-search-inner">
-        <svg class="global-search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5.5" cy="5.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><line x1="8.5" y1="8.5" x2="12.5" y2="12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="ic global-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg>
         <input class="global-search-input" id="globalSearchInput" type="text" placeholder="Search visitors, team, anything…" oninput="globalSearch(this.value)" onfocus="showSearchResults()" autocomplete="off">
       </div>
       <div class="search-results" id="searchResults"></div>
@@ -1518,12 +1527,12 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="topbar-right">
       <span class="role-badge" id="roleBadge" style="display:none"></span>
       <button class="btn btn-outline" style="padding:6px 12px;font-size:11px" onclick="logout()">Sign out</button>
-      <button class="btn btn-outline" style="position:relative;padding:8px 12px" onclick="showPage('nudges',document.getElementById('nudgeNavBtn'))" title="Notifications" id="notifBtn">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a4.5 4.5 0 014.5 4.5v2.5l1 2H2.5l1-2V6A4.5 4.5 0 018 1.5z" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 13a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4"/></svg>
+      <button class="btn btn-outline" style="position:relative;padding:8px 12px" onclick="showPage('nudges',document.getElementById('nudgeNavBtn'))" title="Notifications" aria-label="Notifications" id="notifBtn">
+        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></svg>
         <span class="nudge-dot" id="nudgeDot" style="display:none"></span>
       </button>
       <div class="topbar-date" id="topDate">—</div>
-      <button class="btn btn-outline hide-phone" id="importSheetBtn" onclick="openImportModal()"><span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 4l3-3 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 10v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Import Sheet</span></button>
+      <button class="btn btn-outline hide-phone" id="importSheetBtn" onclick="openImportModal()"><span style="display:flex;align-items:center;gap:6px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /> <path d="m17 8-5-5-5 5" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg> Import Sheet</span></button>
       <button class="btn btn-gold hide-phone" onclick="showPage('register',document.querySelector("[onclick*=\'register\']"))">Register Visitor</button>
     </div>
   </header>
@@ -1601,9 +1610,9 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="f-section">
           <div class="f-sec-label">Visit Type</div>
           <div class="visit-toggle">
-            <label class="toggle-option"><input type="radio" name="visitType" value="first" required onchange="onVisitTypeChange('first')"><div class="toggle-label"><div class="t-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="8" r="4" fill="currentColor"/><path d="M3 21c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><div class="t-title">First Timer</div><div class="t-desc">My first visit</div></div></label>
-            <label class="toggle-option"><input type="radio" name="visitType" value="second" onchange="onVisitTypeChange('second')"><div class="toggle-label"><div class="t-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="8" r="4" fill="currentColor"/><path d="M3 21c0-4.418 3.582-8 8-8s8 3.582 8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 14l2.5-2.5-2.5-2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="t-title">Second Timer</div><div class="t-desc">I've been here before</div></div></label>
-            <label class="toggle-option"><input type="radio" name="visitType" value="special" onchange="onVisitTypeChange('special')"><div class="toggle-label"><div class="t-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M11 2l2.4 5.5H19l-4.5 3.3 1.7 5.7L11 13l-5.2 3.5 1.7-5.7L3 7.5h5.6L11 2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"/></svg></div><div class="t-title">Special Program</div><div class="t-desc">Event or conference</div></div></label>
+            <label class="toggle-option"><input type="radio" name="visitType" value="first" required onchange="onVisitTypeChange('first')"><div class="toggle-label"><div class="t-icon"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg></div><div class="t-title">First Timer</div><div class="t-desc">My first visit</div></div></label>
+            <label class="toggle-option"><input type="radio" name="visitType" value="second" onchange="onVisitTypeChange('second')"><div class="toggle-label"><div class="t-icon"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 11 2 2 4-4" /> <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <circle cx="9" cy="7" r="4" /></svg></div><div class="t-title">Second Timer</div><div class="t-desc">I've been here before</div></div></label>
+            <label class="toggle-option"><input type="radio" name="visitType" value="special" onchange="onVisitTypeChange('special')"><div class="toggle-label"><div class="t-icon"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg></div><div class="t-title">Special Program</div><div class="t-desc">Event or conference</div></div></label>
           </div>
 
           <!-- Sub-options: Sunday / Wednesday (First & Second Timer) -->
@@ -1727,19 +1736,19 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
       <div class="rec-date" style="display:flex;align-items:center;gap:6px;margin-left:4px">
         <label style="font-size:11px;font-weight:600;color:var(--mid);flex-shrink:0">Date</label>
         <input type="date" id="recDateFilter" class="df-select" style="padding:0 10px;font-size:12px;font-family:'DM Sans',system-ui,sans-serif;min-width:150px" onchange="filterRec(currentFilter,null)">
-        <button class="f-btn" id="clearDateBtn" onclick="document.getElementById('recDateFilter').value='';filterRec(currentFilter,null)" style="padding:6px 10px;font-size:11px;display:none">✕ Clear date</button>
+        <button class="f-btn" id="clearDateBtn" onclick="document.getElementById('recDateFilter').value='';filterRec(currentFilter,null)" style="padding:6px 10px;font-size:11px;display:none"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg> Clear date</button>
       </div>
       <div style="margin-left:auto">
         <select id="recMemberFilter" class="df-select" style="font-size:12px;padding:6px 10px" onchange="filterRec(currentFilter,null)">
           <option value="">All Team Members</option>
         </select>
-        <div class="search-box"><span style="display:flex;align-items:center;color:var(--mid)"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="5.5" cy="5.5" r="3.5" stroke="currentColor" stroke-width="1.5"/><line x1="8.5" y1="8.5" x2="12.5" y2="12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><input type="text" id="recSearch" placeholder="Search by name…" oninput="filterRec(currentFilter,null,this.value)"></div>
+        <div class="search-box"><span style="display:flex;align-items:center;color:var(--mid)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></span><input type="text" id="recSearch" placeholder="Search by name…" oninput="filterRec(currentFilter,null,this.value)"></div>
       </div>
     </div>
     <div class="card">
       <div class="card-header">
         <div class="card-title">Visitor Records</div>
-        <button class="btn btn-outline" onclick="exportCSV()"><span style="display:flex;align-items:center;gap:6px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M4 8.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 10v2a1 1 0 001 1h10a1 1 0 001-1v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Export CSV</span></button>
+        <button class="btn btn-outline" onclick="exportCSV()"><span style="display:flex;align-items:center;gap:6px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg> Export CSV</span></button>
       </div>
       <div id="recordsTable"></div>
     </div>
@@ -1753,15 +1762,15 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
       </div>
 <div class="page-actions">
         <button class="btn btn-outline" onclick="openReminderModal()" style="display:flex;align-items:center;gap:8px">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a4.5 4.5 0 014.5 4.5v2.5l1 1.5h-11l1-1.5V6A4.5 4.5 0 017 1.5z" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 11.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0" /> <path d="M22 8c0-2.3-.8-4.3-2-6" /> <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /> <path d="M4 2C2.8 3.7 2 5.7 2 8" /></svg>
           Send Reminders
         </button>
         <button class="btn btn-outline" id="shareOutBtn" onclick="openShareUnassigned()" style="display:none;align-items:center;gap:8px">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="3.5" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="10.5" r="2" stroke="currentColor" stroke-width="1.3"/><circle cx="11" cy="10.5" r="2" stroke="currentColor" stroke-width="1.3"/><path d="M6 5.3L4 8.7M8 5.3l2 3.4" stroke="currentColor" stroke-width="1.3"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /> <circle cx="6" cy="12" r="3" /> <circle cx="18" cy="19" r="3" /> <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /> <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></svg>
           Share out visitors
         </button>
         <button class="btn btn-outline" id="manageLoginsBtn" onclick="openLoginsModal()" style="display:none;align-items:center;gap:8px">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6" width="9" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1.3"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /> <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg>
           Manage Logins
         </button>
         <button class="btn btn-gold" onclick="openTeamModal()">+ Add Team Member</button>
@@ -1800,7 +1809,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="gt-bar">
       <input type="search" id="gtSearch" class="gt-search" placeholder="Search name or phone…" oninput="renderGrowthPage()" aria-label="Search Growth Track">
       <div class="gt-period" id="gtPeriod"></div>
-      <button class="btn btn-gold gt-export" onclick="exportGrowthTrack()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5v8M3.8 6.5L7 9.7l3.2-3.2M2 12.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Export to Excel</button>
+      <button class="btn btn-gold gt-export" onclick="exportGrowthTrack()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /> <path d="m7 10 5 5 5-5" /></svg>Export to Excel</button>
     </div>
     <div id="growthFunnel"></div>
     <div id="growthPipeline"></div>
@@ -2018,7 +2027,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title">Manage Logins</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px">Create sign-ins for new team members and switch off old ones</div>
       </div>
-      <button class="modal-close" onclick="closeLoginsModal()">✕</button>
+      <button class="modal-close" onclick="closeLoginsModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <div style="border:1px solid var(--gold);background:#FFFBF2;border-radius:16px;padding:16px;margin-bottom:20px">
@@ -2050,10 +2059,10 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="username-sub">Enter your name and role to get started</div>
     <input type="text" id="usernameInput" placeholder="e.g. Pastor Amaka" style="width:100%;margin-bottom:12px" maxlength="50">
     <div class="role-picker" style="margin-bottom:16px">
-      <label class="role-opt"><input type="radio" name="userRole" value="admin" checked><div class="role-lbl"><span style="font-size:20px">⚙</span>Admin</div></label>
+      <label class="role-opt"><input type="radio" name="userRole" value="admin" checked><div class="role-lbl"><span class="role-ic"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></span>Admin</div></label>
       <label class="role-opt"><input type="radio" name="userRole" value="connect-head"><div class="role-lbl"><span style="font-size:20px">⭐</span>Connect Head</div></label>
-      <label class="role-opt"><input type="radio" name="userRole" value="team-member"><div class="role-lbl"><span style="font-size:20px">👤</span>Team Member</div></label>
-      <label class="role-opt"><input type="radio" name="userRole" value="pastor"><div class="role-lbl"><span style="font-size:20px">✝</span>Pastor</div></label>
+      <label class="role-opt"><input type="radio" name="userRole" value="team-member"><div class="role-lbl"><span class="role-ic"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg></span>Team Member</div></label>
+      <label class="role-opt"><input type="radio" name="userRole" value="pastor"><div class="role-lbl"><span class="role-ic"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 9h4" /> <path d="M12 7v5" /> <path d="M14 21v-3a2 2 0 0 0-4 0v3" /> <path d="m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9" /> <path d="M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14" /></svg></span>Pastor</div></label>
     </div>
     <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="saveUsername()">Continue →</button>
   </div>
@@ -2067,7 +2076,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title">Import from Google Sheet</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px">Upload your exported CSV from Google Sheets</div>
       </div>
-      <button class="modal-close" onclick="closeImportModal()">✕</button>
+      <button class="modal-close" onclick="closeImportModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <!-- Cleaned data import (admin only) -->
@@ -2146,7 +2155,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title">Team Members</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px">Assign people to handle first & second timers</div>
       </div>
-      <button class="modal-close" onclick="closeTeamModal()">✕</button>
+      <button class="modal-close" onclick="closeTeamModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <div class="team-list" id="teamList"></div>
@@ -2187,7 +2196,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title" id="vModalName">Visitor</div>
         <div id="vModalBadge" style="margin-top:8px"></div>
       </div>
-      <button class="modal-close" onclick="closeVisitorModal()">✕</button>
+      <button class="modal-close" onclick="closeVisitorModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body" id="vModalBody"></div>
     <div class="modal-footer">
@@ -2206,7 +2215,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title" id="mpModalTitle">Team Member</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px" id="mpModalSub"></div>
       </div>
-      <button class="modal-close" onclick="closeMemberModal()">✕</button>
+      <button class="modal-close" onclick="closeMemberModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body" id="mpModalBody"></div>
     <div class="modal-footer">
@@ -2227,7 +2236,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     </div>
     <div style="display:flex;gap:6px;flex-shrink:0">
       <button class="btn btn-outline" style="font-size:11px;padding:6px 12px" onclick="openEditMemberModal()">Edit</button>
-      <button class="btn btn-outline" style="font-size:11px;padding:6px 10px" onclick="closeMemberPanel()">✕</button>
+      <button class="btn btn-outline" style="font-size:11px;padding:6px 10px" onclick="closeMemberPanel()"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
   </div>
   <!-- Year filter inside panel -->
@@ -2247,7 +2256,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="modal-header">
       <div><div class="modal-title">Edit Team Member</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px" id="editMemberSub"></div></div>
-      <button class="modal-close" onclick="closeEditMemberModal()">✕</button>
+      <button class="modal-close" onclick="closeEditMemberModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <div class="f-group"><label>Full Name</label><input type="text" id="editMemberName" placeholder="e.g. Doyinsola Adeyemi"></div>
@@ -2264,6 +2273,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
       </div>
     </div>
     <div class="modal-footer">
+      <button class="btn btn-danger-text" onclick="removeMemberFromEdit()" style="margin-right:auto"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg> Remove from team</button>
       <button class="btn btn-outline" onclick="closeEditMemberModal()">Cancel</button>
       <button class="btn btn-gold" onclick="saveEditMember()">Save Changes</button>
     </div>
@@ -2300,7 +2310,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="modal-header">
       <div><div class="modal-title">Schedule Follow-up</div>
       <div style="font-size:12px;color:var(--mid);margin-top:4px">Set a reminder to follow up with a visitor</div></div>
-      <button class="modal-close" onclick="closeAddTaskModal()">✕</button>
+      <button class="modal-close" onclick="closeAddTaskModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <div class="f-group" style="margin-bottom:14px">
@@ -2344,7 +2354,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     <div class="modal-header">
       <div><div class="modal-title">Log Attendance</div>
       <div style="font-size:12px;color:var(--mid);margin-top:4px">Select visitors who attended this service</div></div>
-      <button class="modal-close" onclick="closeCheckinModal()">✕</button>
+      <button class="modal-close" onclick="closeCheckinModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
@@ -2378,8 +2388,8 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <button class="btn btn-gold" style="font-size:11px;padding:6px 12px" onclick="openEditMemberModalFromSidebar()">Edit</button>
-      <button class="ts-close" onclick="closeTeamSidebar()">
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <button class="ts-close" onclick="closeTeamSidebar()" aria-label="Close">
+        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg>
       </button>
     </div>
   </div>
@@ -2394,7 +2404,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title">Send Reminders</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px">Tap WhatsApp next to each caller — it opens a ready-to-send message</div>
       </div>
-      <button class="modal-close" onclick="closeReminderModal()">✕</button>
+      <button class="modal-close" onclick="closeReminderModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body">
       <!-- EmailJS setup notice -->
@@ -2422,7 +2432,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
           Send All via WhatsApp
         </button>
         <button class="btn reminder-email-btn" style="flex:1;justify-content:center;font-size:12px" id="sendAllEmailBtn" onclick="sendAllEmails()">
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 4l6 4 6-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg>
           Send All via Email
         </button>
       </div>
@@ -2441,7 +2451,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
         <div class="modal-title" id="avModalTitle">Assign Visitors</div>
         <div style="font-size:12px;color:var(--mid);margin-top:4px" id="avModalSub">Select visitors to assign to this team member</div>
       </div>
-      <button class="modal-close" onclick="closeAssignVisitorModal()">✕</button>
+      <button class="modal-close" onclick="closeAssignVisitorModal()" aria-label="Close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="modal-body" id="avModalBody"></div>
     <div class="modal-footer">
@@ -2452,7 +2462,7 @@ table,td,th,[class*="num"],[class*="count"],[class*="-val"],[class*="stat"],.kpi
 
 <!-- Toast -->
 <div class="toast" id="toast">
-  <div class="toast-icon" id="toastIcon">✓</div>
+  <div class="toast-icon" id="toastIcon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></div>
   <div class="toast-msg"><strong id="toastTitle"></strong><span id="toastSub"></span></div>
 </div>
 
@@ -3173,7 +3183,7 @@ function renderDashGreeting(data, uncontactedFirst, total) {
   const userName = currentUser || 'Team';
   const dayStr = new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
   const svcDay = new Date().getDay();
-  const svcLabel = svcDay===0?'☀️ Sunday Service':svcDay===3?'🌙 Wednesday Service':'Non-service day';
+  const svcLabel = svcDay===0?'Sunday Service':svcDay===3?'Wednesday Service':'Non-service day';
   const uLen = uncontactedFirst ? uncontactedFirst.length : 0;
   greetEl.innerHTML = `<div class="dash-greeting">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
@@ -3230,7 +3240,7 @@ function renderDashboard() {
       action='View analytics →'; actionFn="showPage('analytics',document.querySelector('.nav-item[onclick*=analytics]'))";
     }
     bannerEl.innerHTML = headline ? `<div class="insight-banner">
-      <div class="insight-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="rgba(212,160,23,.8)" stroke-width="1.5"/><path d="M10 6v5M10 14v.5" stroke="rgba(212,160,23,.9)" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+      <div class="insight-icon"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:rgba(212,160,23,.8)"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></svg></div>
       <div class="insight-text"><div class="insight-headline">${headline}</div><div class="insight-detail">${detail}</div></div>
       <a class="insight-action" onclick="${actionFn}">${action}</a>
     </div>` : '';
@@ -3768,7 +3778,7 @@ function renderRecordsTable(force) {
   // Show count banner for uncontacted filter
   const isUncontacted = currentFilter==='uncontacted';
   const isAtRisk = currentFilter==='atrisk';
-  el.innerHTML = (isUncontacted ? `<div style="padding:10px 20px;background:#FEF2F2;border-bottom:1px solid #FECACA;font-size:12px;font-weight:600;color:#DC2626;display:flex;align-items:center;gap:8px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#DC2626" stroke-width="1.4"/><path d="M7 4v3.5M7 9.5v.5" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round"/></svg>${total} visitors haven't been contacted since their latest visit — reach out now</div>` : isAtRisk ? `<div style="padding:10px 20px;background:#FEF2F2;border-bottom:1px solid #FECACA;font-size:12px;font-weight:600;color:#DC2626;display:flex;align-items:center;gap:8px"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#DC2626" stroke-width="1.4"/><path d="M7 4v3.5M7 9.5v.5" stroke="#DC2626" stroke-width="1.5" stroke-linecap="round"/></svg>${total} at-risk visitors — first timers who haven't returned in 6+ months</div>` : '') +
+  el.innerHTML = (isUncontacted ? `<div style="padding:10px 20px;background:#FEF2F2;border-bottom:1px solid #FECACA;font-size:12px;font-weight:600;color:#DC2626;display:flex;align-items:center;gap:8px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#DC2626"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></svg>${total} visitors haven't been contacted since their latest visit — reach out now</div>` : isAtRisk ? `<div style="padding:10px 20px;background:#FEF2F2;border-bottom:1px solid #FECACA;font-size:12px;font-weight:600;color:#DC2626;display:flex;align-items:center;gap:8px"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#DC2626"><circle cx="12" cy="12" r="10" /> <line x1="12" x2="12" y1="8" y2="12" /> <line x1="12" x2="12.01" y1="16" y2="16" /></svg>${total} at-risk visitors — first timers who haven't returned in 6+ months</div>` : '') +
   `<div class="records-table-wrap"><table class="rec-table"><thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Visit Type</th><th>Source</th><th>Date</th><th>Worker</th><th>Assigned To</th><th>Contact Log</th><th>Actions</th></tr></thead><tbody>${
     groupByDateHtml(data, v=>{
       const addr=[v.address,v.city,v.state].filter(Boolean).join(', ')||'—';
@@ -3803,7 +3813,7 @@ function renderRecordsTable(force) {
         <td><div style="display:flex;align-items:center;gap:10px">
           <div style="width:30px;height:30px;border-radius:10px;background:${isUncontactedRow&&isUncontacted?'rgba(220,38,38,.12)':avColor(v.firstName)+'22'};color:${isUncontactedRow&&isUncontacted?'#DC2626':avColor(v.firstName)};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${initials(v)}</div>
           <div><div style="font-weight:600;${isUncontactedRow&&isUncontacted?'color:#DC2626':''}">${v.firstName} ${v.lastName}</div>
-          ${isUncontactedRow&&isUncontacted?`<div style="font-size:11px;font-weight:700;color:#DC2626">⚠ ${vCameBack(v)?'Not contacted since they came back':'Not contacted'}</div>`:''}</div>
+          ${isUncontactedRow&&isUncontacted?`<div style="font-size:11px;font-weight:700;color:#DC2626;display:inline-flex;align-items:center;gap:4px">${icon('circle-alert', 12)}${vCameBack(v)?'Not contacted since they came back':'Not contacted'}</div>`:''}</div>
         </div></td>
         <td style="font-size:11px">${v.phone}</td>
         <td style="font-size:11px;color:var(--mid)">${v.email||'—'}</td>
@@ -3822,7 +3832,7 @@ function renderRecordsTable(force) {
         <td>${v.isWorker?'<span class="worker-badge">Worker</span>':'<span style="font-size:11px;color:var(--mid)">—</span>'}</td>
         <td>${assignedDisplay.length?assignedDisplay.map(n=>`<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(201,168,76,.12);color:var(--gold-dark);display:inline-block;margin:1px">${n}</span>`).join(''):'<span style="font-size:11px;color:var(--mid)">Unassigned</span>'}</td>
         <td>${contactCell}</td>
-        <td><div class="action-btns"><button class="action-btn" onclick="event.stopPropagation();openVisitorModal(${v.id})"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M1 6.5S3 2 6.5 2 12 6.5 12 6.5 10 11 6.5 11 1 6.5 1 6.5z" stroke="currentColor" stroke-width="1.3"/><circle cx="6.5" cy="6.5" r="1.8" fill="currentColor" opacity=".7"/></svg></button><button class="action-btn del" onclick="event.stopPropagation();deleteVisitor(${v.id})"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button></div></td>
+        <td><div class="action-btns"><button class="action-btn" onclick="event.stopPropagation();openVisitorModal(${v.id})" title="Open record" aria-label="Open record"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /> <circle cx="12" cy="12" r="3" /></svg></button><button class="action-btn del" onclick="event.stopPropagation();deleteVisitor(${v.id})" title="Delete record" aria-label="Delete record"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button></div></td>
       </tr>`;
     })
   }</tbody></table></div>` + (total > data.length ? `<div style="text-align:center;padding:16px;border-top:1px solid var(--border)"><div style="font-size:12px;color:var(--mid);margin-bottom:8px">Showing ${data.length} of ${total.toLocaleString()} · use search or the filters to find someone faster</div><button class="btn btn-outline" onclick="showMoreRecords()">Show ${Math.min(50, total - data.length)} more</button></div>` : '');
@@ -3862,7 +3872,7 @@ function renderTeamList() {
         ${m.phone?`<div class="tm-phone">${m.phone}</div>`:''}
       </div>
       <span class="tm-assign ${badgeCls}">${badgeTxt}</span>
-      <button class="tm-del" onclick="deleteTeamMember(${m.id})"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      <button class="btn btn-danger-text" style="padding:4px 8px;font-size:12px" onclick="deleteTeamMember(${m.id})">Remove</button>
     </div>`;
   }).join('');
 }
@@ -4587,7 +4597,7 @@ function showInfoModal({ badge, title, body, primary, secondary, onClose }) {
     <div class="modal-header"><div>
       ${badge ? `<div class="soon-badge" style="margin-bottom:8px">${badge}</div>` : ''}
       <div class="modal-title">${title}</div></div>
-      <button class="modal-close" data-close>✕</button></div>
+      <button class="modal-close" data-close><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button></div>
     <div class="modal-body">${body}</div>
     <div class="modal-footer">
       ${secondary ? `<button class="btn btn-outline" data-close>${secondary.label}</button>` : ''}
@@ -4656,7 +4666,7 @@ function maybeShowWhatsNew() {
           + item('Visitor records are up to date', 'All first and second timers from the Google Form sheet, up to the <b>Wednesday, December 2</b> service, are now in ConnectTrack: 41 new visitors plus extra visits and call notes for people already here. Nothing the team had entered was changed.')
           + item('“My list” for callers', 'When callers sign in they now go straight to <b>My list</b>: only their own visitors, with <b>Call</b> and <b>WhatsApp</b> buttons (a welcome message is filled in for them) and one tap to log <b>Reached · No answer · Texted · Wrong number</b>. “No answer” brings the person back after 2 days. Their menu is shorter too: My list, Register Visitor, All Records and Nudges. <b>Please check</b> that each caller’s login is linked to their name under Team Members, or My list can’t find their visitors.')
           + item('New Pastor’s View', 'A simpler overview for the pastor: this week’s first timers and returners, how many were <b>contacted within 48 hours</b>, who hasn’t been contacted, weekly trends, the visitor journey and each caller’s follow-up rate. Switch between This week, This month and This year, and tap any number to see the names.')
-          + item('Works on phones', 'ConnectTrack now fits a phone screen. Tap ☰ at the top left to open the menu.')
+          + item('Works on phones', 'ConnectTrack now fits a phone screen. Tap the menu button (three lines) at the top left to open the menu.')
           + item('Tidier Nudges page', 'The bell opens a sorted page: <b>Not contacted yet</b>, <b>Assigned to me</b>, <b>Birthdays</b> and more. Tap a category to see just that list.')
           + head('Also available')
           + item('Evening WhatsApp reminders', 'Go to <b>Team Members → Send Reminders</b>, keep <b>Today’s new assignments</b> selected and tap <b>WA</b> next to each caller. Each caller needs a WhatsApp number on their profile.')
@@ -4864,7 +4874,7 @@ function logContact(memberId, visitorId, type) {
   const bg  = isCall ? 'var(--first-bg)' : 'var(--second-bg)';
 
   document.getElementById('logDialogIcon').style.cssText = `background:${bg};color:${col}`;
-  document.getElementById('logDialogIcon').innerHTML = isCall ? '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 2.5h3.5l1.5 3.5-2 1.5c.9 1.8 2 3 3.8 3.8l1.5-2 3.5 1.5v3.5C9.5 16 2 8.5 3 2.5z" fill="currentColor" opacity=".8"/></svg>' : '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 3h14a1 1 0 011 1v8a1 1 0 01-1 1H5l-4 3V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>';
+  document.getElementById('logDialogIcon').innerHTML = isCall ? '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg>' : '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></svg>';
   document.getElementById('logDialogTitle').textContent = isCall ? 'Log a Call' : 'Log a Text';
   document.getElementById('logDialogSub').textContent = m ? `Recording contact by ${m.name}` : `Logged by ${currentUser||'Team'}`;
   document.getElementById('logDialogSaveBtn').textContent = isCall ? 'Save Call Log' : 'Save Text Log';
@@ -4991,19 +5001,19 @@ function openVisitorModal(id) {
     : '<div style="font-size:12px;color:var(--mid);font-style:italic">No team members added — <a href="#" onclick="showPage(\'team\',document.querySelectorAll(\'.nav-item\')[3]);closeVisitorModal();return false;" style="color:var(--gold);text-decoration:none">add team members</a></div>';
 
   document.getElementById('vModalBody').innerHTML = `
-    <div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 1.5h2.5l1 2.5-1.5 1c.7 1.4 1.6 2.3 3 3l1-1.5 2.5 1V11C6.5 11 1 5.5 2 1.5z" fill="currentColor" opacity=".6"/></svg></div><div><div class="md-label">Phone</div><div class="md-value">${v.phone}</div></div></div>
-    <div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="3" width="11" height="7" rx="1.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M1 4l5.5 3.5L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Email</div><div class="md-value">${v.email||'Not provided'}</div></div></div>
-    ${v.gender?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="4" r="2.5" fill="currentColor" opacity=".6"/><path d="M1 12.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Gender</div><div class="md-value">${v.gender}</div></div></div>`:''}
-    ${v.dob?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2.5" width="11" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><line x1="1" y1="5.5" x2="12" y2="5.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><line x1="4" y1="1" x2="4" y2="4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><line x1="9" y1="1" x2="9" y2="4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Date of Birth</div><div class="md-value">${v.dob}</div></div></div>`:''}
-    ${v.ageGroup?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="4" r="2.5" fill="currentColor" opacity=".6"/><path d="M1 12.5c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Age Group</div><div class="md-value">${v.ageGroup}</div></div></div>`:''}
-    <div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1a3.5 3.5 0 013.5 3.5c0 2.5-3.5 7-3.5 7S3 7 3 4.5A3.5 3.5 0 016.5 1z" stroke="currentColor" stroke-width="1.3" opacity=".6"/><circle cx="6.5" cy="4.5" r="1.2" fill="currentColor" opacity=".6"/></svg></div><div><div class="md-label">Address</div><div class="md-value">${addr}</div></div></div>
-    <div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L8 4.5H12l-3 2.2 1.1 3.8-3.6-2.5L2.9 10.5 4 6.7 1 4.5h4L6.5 1z" fill="currentColor" opacity=".6"/></svg></div><div><div class="md-label">How They Found Us</div><div class="md-value">${srcLabel(v.source)}</div></div></div>
-    <div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2.5" width="11" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><line x1="1" y1="5.5" x2="12" y2="5.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><line x1="4" y1="1" x2="4" y2="4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/><line x1="9" y1="1" x2="9" y2="4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">${vCameBack(v)?'First Visit':'Visit Date'}</div><div class="md-value" id="visitDateDisplay_${v.id}">${v.date||'Unknown'}</div>${fmtTime(visitTimeISO(v, vFirstDay(v))) ? `<div style="font-size:11px;color:var(--mid);margin-top:2px">Form submitted at ${fmtTime(visitTimeISO(v, vFirstDay(v)))}</div>` : ''}${vCameBack(v)?`<div class="md-label" style="margin-top:6px">Latest Visit</div><div class="md-value" style="font-weight:700">${vLastLabel(v)}</div>${fmtTime(visitTimeISO(v, vLastDay(v))) ? `<div style="font-size:11px;color:var(--mid);margin-top:2px">Form submitted at ${fmtTime(visitTimeISO(v, vLastDay(v)))}</div>` : ''}`:''}</div></div>
-    ${v.serviceDay?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3" opacity=".6"/><path d="M6.5 3.5v3l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Service</div><div class="md-value">${v.serviceDay==='sunday'?'Sunday Service':'Wednesday Service'}</div></div></div>`:''}
-    ${v.programType?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L8 4.5H12l-3 2.2 1.1 3.8-3.6-2.5L2.9 10.5 4 6.7 1 4.5h4L6.5 1z" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".6"/></svg></div><div><div class="md-label">Program</div><div class="md-value">${v.programType==='openheaven'?'Open Heaven':v.programType==='eirene'?'Eirene Sisters Conference':'Other Program'}</div></div></div>`:''}
-    ${v.serviceExperience?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1L8 4.5H12l-3 2.2 1.1 3.8-3.6-2.5L2.9 10.5 4 6.7 1 4.5h4L6.5 1z" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".6"/></svg></div><div><div class="md-label">Service Experience</div><div class="md-value" style="color:var(--mid);font-style:italic">"${v.serviceExperience}"</div></div></div>`:''}
-    ${v.growthTrack?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="6" width="2.5" height="6" rx=".8" fill="currentColor" opacity=".6"/><rect x="5.25" y="3.5" width="2.5" height="8.5" rx=".8" fill="currentColor" opacity=".6"/><rect x="9.5" y="1" width="2.5" height="11" rx=".8" fill="currentColor" opacity=".6"/></svg></div><div><div class="md-label">Growth Track Interest</div><div class="md-value" style="font-weight:700;color:${v.growthTrack==='yes'?'var(--second)':'var(--mid)'}">${v.growthTrack==='yes'?'Yes, interested!':'Not right now'}</div></div></div>`:''}
-    ${v.prayer?`<div class="md-row"><div class="md-icon"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M4.5 1.5l-2 4 2 4h4l2-4-2-4z" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".6"/><line x1="6.5" y1="9.5" x2="6.5" y2="12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg></div><div><div class="md-label">Prayer Request</div><div class="md-value" style="color:var(--mid);font-style:italic">"${v.prayer}"</div></div></div>`:''}
+    <div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg></div><div><div class="md-label">Phone</div><div class="md-value">${v.phone}</div></div></div>
+    <div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg></div><div><div class="md-label">Email</div><div class="md-value">${v.email||'Not provided'}</div></div></div>
+    ${v.gender?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /> <circle cx="12" cy="7" r="4" /></svg></div><div><div class="md-label">Gender</div><div class="md-value">${v.gender}</div></div></div>`:''}
+    ${v.dob?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" /> <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" /> <path d="M2 21h20" /> <path d="M7 8v3" /> <path d="M12 8v3" /> <path d="M17 8v3" /> <path d="M7 4h.01" /> <path d="M12 4h.01" /> <path d="M17 4h.01" /></svg></div><div><div class="md-label">Date of Birth</div><div class="md-value">${v.dob}</div></div></div>`:''}
+    ${v.ageGroup?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></svg></div><div><div class="md-label">Age Group</div><div class="md-value">${v.ageGroup}</div></div></div>`:''}
+    <div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /> <circle cx="12" cy="10" r="3" /></svg></div><div><div class="md-label">Address</div><div class="md-value">${addr}</div></div></div>
+    <div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /> <path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /> <path d="M8 6v8" /></svg></div><div><div class="md-label">How They Found Us</div><div class="md-value">${srcLabel(v.source)}</div></div></div>
+    <div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /> <path d="M16 2v3" /> <rect x="3" y="3" width="18" height="18" rx="2" /> <path d="M3 9h18" /></svg></div><div><div class="md-label">${vCameBack(v)?'First Visit':'Visit Date'}</div><div class="md-value" id="visitDateDisplay_${v.id}">${v.date||'Unknown'}</div>${fmtTime(visitTimeISO(v, vFirstDay(v))) ? `<div style="font-size:11px;color:var(--mid);margin-top:2px">Form submitted at ${fmtTime(visitTimeISO(v, vFirstDay(v)))}</div>` : ''}${vCameBack(v)?`<div class="md-label" style="margin-top:6px">Latest Visit</div><div class="md-value" style="font-weight:700">${vLastLabel(v)}</div>${fmtTime(visitTimeISO(v, vLastDay(v))) ? `<div style="font-size:11px;color:var(--mid);margin-top:2px">Form submitted at ${fmtTime(visitTimeISO(v, vLastDay(v)))}</div>` : ''}`:''}</div></div>
+    ${v.serviceDay?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg></div><div><div class="md-label">Service</div><div class="md-value">${v.serviceDay==='sunday'?'Sunday Service':'Wednesday Service'}</div></div></div>`:''}
+    ${v.programType?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg></div><div><div class="md-label">Program</div><div class="md-value">${v.programType==='openheaven'?'Open Heaven':v.programType==='eirene'?'Eirene Sisters Conference':'Other Program'}</div></div></div>`:''}
+    ${v.serviceExperience?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10V9" /> <path d="M16.472 15a6 6 0 0 1-8.943 0" /> <path d="M9 10V9" /> <circle cx="12" cy="12" r="10" /></svg></div><div><div class="md-label">Service Experience</div><div class="md-value" style="color:var(--mid);font-style:italic">"${v.serviceExperience}"</div></div></div>`:''}
+    ${v.growthTrack?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3" /> <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4" /> <path d="M5 21h14" /></svg></div><div><div class="md-label">Growth Track Interest</div><div class="md-value" style="font-weight:700;color:${v.growthTrack==='yes'?'var(--second)':'var(--mid)'}">${v.growthTrack==='yes'?'Yes, interested!':'Not right now'}</div></div></div>`:''}
+    ${v.prayer?`<div class="md-row"><div class="md-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16" /> <path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95" /> <path d="m2 15 6 6" /> <path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91" /></svg></div><div><div class="md-label">Prayer Request</div><div class="md-value" style="color:var(--mid);font-style:italic">"${v.prayer}"</div></div></div>`:''}
     ${[['Marital Status',v.maritalStatus],['Employment',v.employmentStatus],['How They Heard (their words)',v.howHeard],['Other Phone',(v.otherPhones||[]).join(', ')],['Other Email',(v.otherEmails||[]).join(', ')]]
       .filter(x=>x[1]).map(x=>`<div class="md-row"><div class="md-icon"></div><div><div class="md-label">${x[0]}</div><div class="md-value">${x[1]}</div></div></div>`).join('')}
     ${buildVisitHistoryHtml(v)}
@@ -5022,11 +5032,11 @@ function openVisitorModal(id) {
       ${!contactedSinceLatestVisit().has(v.id) && contactLogs.some(l=>l.visitorId===v.id) ? `<div style="font-size:12px;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:8px 10px;margin-bottom:10px">${v.firstName} came back on <b>${vLastLabel(v)}</b> and hasn't been called since. Log this visit's call below.</div>` : ''}
       <div class="vm-log-actions">
         <button class="vm-log-btn call-btn" onclick="logContactFromModal(${v.id},'call')">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 1.5h2.5l1 2.5-1.5 1c.7 1.4 1.6 2.3 3 3l1-1.5 2.5 1V11C6.5 11 1 5.5 2 1.5z" fill="currentColor" opacity=".8"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg>
           Log Call
         </button>
         <button class="vm-log-btn text-btn" onclick="logContactFromModal(${v.id},'text')">
-          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="2" width="11" height="8" rx="2" stroke="currentColor" stroke-width="1.3" opacity=".8"/><path d="M4 10l1.5 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".8"/><path d="M3.5 5.5h6M3.5 7.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".6"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></svg>
           Log Text / WhatsApp
         </button>
       </div>
@@ -5034,7 +5044,7 @@ function openVisitorModal(id) {
     </div>`;
 
   document.getElementById('vModalBadge').innerHTML =
-    (v.isWorker ? '<span class="worker-badge"><svg viewBox="0 0 10 10" fill="none"><path d="M1.5 5l2.5 2.5 4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Worker</span> ' : '') +
+    (v.isWorker ? '<span class="worker-badge"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Worker</span> ' : '') +
     (v.visitType==='first'
       ? '<span class="t-badge t-badge-first" style="font-size:12px">First Timer</span>'
       : '<span class="t-badge t-badge-second" style="font-size:12px">Second Timer</span>');
@@ -5086,7 +5096,7 @@ function buildContactLogHtml(visitorId) {
             '<div style="font-size:11px;color:var(--muted)">' + (l.dateShort||'') + '</div>' +
           '</div>' +
         '</div>' +
-        '<span class="vm-log-entry-type ' + l.type + '">' + (l.type==='call'?'📞 Call':'💬 Text') + '</span>' +
+        '<span class="vm-log-entry-type ' + l.type + '">' + (l.type==='call'?icon('phone',12)+' Call':icon('message-square',12)+' Text') + '</span>' +
       '</div>' +
       (l.comment ? '<div class="vm-log-entry-comment">"' + l.comment + '"</div>' : '<div class="vm-log-entry-empty">No comment added</div>') +
     '</div>';
@@ -5387,7 +5397,7 @@ function processImportFile(file) {
   const reader = new FileReader();
   reader.onload = e => parseImportCSV(e.target.result, file.name);
   reader.readAsText(file);
-  document.getElementById('importDropText').textContent = '✓ ' + file.name;
+  document.getElementById('importDropText').textContent = file.name + ' selected';
 }
 
 function parseImportCSV(text, filename) {
@@ -5970,7 +5980,7 @@ function renderDueTodayWidget() {
   const banner = document.getElementById('dashInsightBanner');
   if (banner) banner.style.display = (calls.length || fu.length) ? 'none' : '';   // the panel says it all
   if (!calls.length && !fu.length) {
-    el.innerHTML = `<div class="od-ok"><span>✓</span> Nothing overdue: every visitor from the last 30 days has been called within 2 days, and no follow-ups are late.</div>`; return;
+    el.innerHTML = `<div class="od-ok">${icon('check', 16)} Nothing overdue: every visitor from the last 30 days has been called within 2 days, and no follow-ups are late.</div>`; return;
   }
   window._odCalls = calls.map(x => x.v.id);
   const byCaller = {}; calls.forEach(x => { const n = (x.v.assignedMemberIds || []).map(nameOf).filter(Boolean)[0] || 'No caller'; byCaller[n] = (byCaller[n] || 0) + 1; });
@@ -6070,7 +6080,7 @@ function renderBirthdayWidget() {
   el.innerHTML = `<div class="bday-week-card">
     <div class="bday-week-hdr">
       <div class="bday-week-title">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C8 1.5 6.5 3.5 6.5 5a1.5 1.5 0 003 0C9.5 3.5 8 1.5 8 1.5z" fill="#D4A017"/><rect x="2" y="6.5" width="12" height="8" rx="1.5" stroke="#B8860B" stroke-width="1.3"/><line x1="8" y1="6.5" x2="8" y2="14.5" stroke="#B8860B" stroke-width="1.2" opacity=".5"/><line x1="2" y1="10.5" x2="14" y2="10.5" stroke="#B8860B" stroke-width="1.2" opacity=".5"/></svg>
+        <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#B8860B"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" /> <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" /> <path d="M2 21h20" /> <path d="M7 8v3" /> <path d="M12 8v3" /> <path d="M17 8v3" /> <path d="M7 4h.01" /> <path d="M12 4h.01" /> <path d="M17 4h.01" /></svg>
         Birthdays This Week
       </div>
       <span style="font-size:11px;color:var(--mid)">${totalBdays} this week</span>
@@ -6491,7 +6501,7 @@ function renderFollowupsPage() {
         <div class="task-meta">Due: ${t.dueShort} · By: ${t.createdBy||'System'}</div>
       </div>
       <span class="task-due ${dueCls}">${dueLabel}</span>
-      <button class="tm-del" style="margin-left:6px" onclick="deleteTask(${t.id})"><svg width="11" height="11" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
+      <button class="tm-del" style="margin-left:6px" onclick="deleteTask(${t.id})" title="Delete follow-up" aria-label="Delete follow-up"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /> <path d="M14 11v6" /> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /> <path d="M3 6h18" /> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg></button>
     </div>`;
   }).join('') + '</div>';
 }
@@ -6658,7 +6668,7 @@ function buildNudgeGroups() {
 }
 function nzRow(icon, bg, color, main, detail, extra, unread) {
   return `<div class="nudge-row${unread ? ' unread' : ''}">
-    <div class="nudge-icon" style="background:${bg};font-size:12px;font-weight:700;color:${color}">${icon}</div>
+    <div class="nudge-icon" style="background:${bg};font-size:12px;font-weight:700;color:${color}">${uiIcon(icon, 14)}</div>
     <div class="nudge-body">${main}${detail ? `<div class="nudge-detail">${detail}</div>` : ''}${extra || ''}</div></div>`;
 }
 // ── MY LIST (callers) ──
@@ -6731,7 +6741,7 @@ async function maybeShowWelcome(tries = 0) {
   try { localStorage.setItem(key, today); } catch (e) {}
   const fullName = String(await sgMyName()), name = /connect head|admin|pastor/i.test(fullName) ? fullName : fullName.split(' ')[0];
   const hr = new Date().getHours(), greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
-  if (!withCalls.length) { showToast('✓', `${greet}, ${name}`, 'Every caller is up to date with their calls 🎉'); return; }
+  if (!withCalls.length) { showToast('✓', `${greet}, ${name}`, 'Every caller is up to date with their calls'); return; }
   showInfoModal({
     badge: 'Welcome back',
     title: `${greet}, ${name}`,
@@ -7010,8 +7020,8 @@ function mlCard(it, mode) {
   const retryLine = it.retry ? `<div class="ml-last" style="background:#FFF7ED;color:#9A3412">Try again ${it.retry.due <= ymd(new Date()) ? '<b>today</b>' : 'on ' + new Date(it.retry.due + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div>` : '';
   const actions = mode === 'done' ? '' : `
     <div class="ml-actions">
-      ${phone ? `<a class="ml-btn call" href="tel:${phone.replace(/[^\d+]/g, '')}"><svg viewBox="0 0 16 16" fill="none"><path d="M3.5 1.5h2l1 3-1.5 1a8 8 0 004.5 4.5l1-1.5 3 1v2a1.5 1.5 0 01-1.5 1.5A11 11 0 012 3a1.5 1.5 0 011.5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Call</a>` : ''}
-      ${wa ? `<a class="ml-btn wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(mlWaText(v))}"><svg viewBox="0 0 16 16" fill="none"><path d="M2 14l1-3.2A6 6 0 118 14a6 6 0 01-3-.8L2 14z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>WhatsApp</a>` : ''}
+      ${phone ? `<a class="ml-btn call" href="tel:${phone.replace(/[^\d+]/g, '')}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></svg>Call</a>` : ''}
+      ${wa ? `<a class="ml-btn wa" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(mlWaText(v))}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg>WhatsApp</a>` : ''}
       <button class="ml-btn" onclick="openVisitorModal(${v.id})">Details</button>
     </div>
     <div class="ml-out-lbl">How did it go?</div>
@@ -7044,7 +7054,7 @@ function renderMyList() {
   }
   const first = L.me.name.split(' ')[0];
   document.getElementById('mlTitle').textContent = `Hi ${first}`;
-  document.getElementById('mlSub').textContent = L.tocall.length ? `You have ${L.tocall.length} ${L.tocall.length === 1 ? 'person' : 'people'} to reach. Newest visitors are at the top.` : 'You’re all caught up. 🎉';
+  document.getElementById('mlSub').textContent = L.tocall.length ? `You have ${L.tocall.length} ${L.tocall.length === 1 ? 'person' : 'people'} to reach. Newest visitors are at the top.` : 'You’re all caught up.';
   const T = [['tocall', 'To call', L.tocall], ['later', 'Try again later', L.later], ['done', 'Done', L.done], ['all', 'All my visitors', L.all]];
   tabs.innerHTML = T.map(([k, t, a]) => `<button class="nz-tab${mlTab === k ? ' active' : ''}" onclick="setMlTab('${k}')">${t}<span class="nz-n">${a.length}</span></button>`).join('');
   const cur = T.find(x => x[0] === mlTab) || T[0];
@@ -7089,7 +7099,7 @@ function mlLog(visitorId, outcome) {
 }
 
 const NZ_RENDER = {
-  pwhelp: r => nzRow('🔑', '#FFFBEB', '#92400E', `<div class="nudge-title">${r.name} forgot their password</div>`, `Username: ${r.user}${typeof r.at === 'number' ? ' · ' + timeAgo(new Date(r.at).toISOString()) : ''}`,
+  pwhelp: r => nzRow(icon('key-round', 14), '#FFFBEB', '#92400E', `<div class="nudge-title">${r.name} forgot their password</div>`, `Username: ${r.user}${typeof r.at === 'number' ? ' · ' + timeAgo(new Date(r.at).toISOString()) : ''}`,
     `<div style="margin-top:6px"><button class="nz-link" onclick="showPage('team',document.querySelector('.nav-item[onclick*=team]'));setTimeout(openLoginsModal,200)">Open Manage Logins →</button></div>`, true),
   uncontacted: x => {
     const v = x.v, [lab, bg, col] = nzVisitLabel(v);
@@ -7124,7 +7134,7 @@ const NZ_SUB = {
 };
 const NZ_EMPTY = {
   pwhelp: 'No password requests.',
-  uncontacted: 'Everyone who visited in the last 14 days has been contacted. 🎉',
+  uncontacted: 'Everyone who visited in the last 14 days has been contacted.',
   assigned: 'Nothing assigned to you yet. New assignments will show up here.',
   birthdays: 'No birthdays in the next 7 days.',
   overdue: 'No overdue follow-ups.', reminders: 'No reminders right now.',
@@ -7160,6 +7170,12 @@ function openEditMemberModal() {
   document.getElementById('editMemberModalOverlay').classList.add('open');
 }
 
+function removeMemberFromEdit() {
+  const id = activeMemberId;
+  closeEditMemberModal();
+  deleteTeamMember(id);
+  if (!findMember(id) && typeof closeTeamSidebar === 'function') closeTeamSidebar();
+}
 function closeEditMemberModal(e) {
   if (!e || e.target===document.getElementById('editMemberModalOverlay'))
     document.getElementById('editMemberModalOverlay').classList.remove('open');
@@ -7516,7 +7532,7 @@ function renderReminderList() {
             </a>`
           : `<span style="font-size:11px;color:var(--mid);font-style:italic" title="Add their WhatsApp number: Team Members → their card → Edit">No phone — add on their profile</span>`}
         <button class="reminder-email-btn" ${!emailConfigured?'disabled title="Configure EmailJS above first"':''} onclick="sendOneEmail(${m.id})">
-          <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="1" y="3" width="12" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 4l6 4 6-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></svg>
           Email
         </button>
       </div>
@@ -7737,7 +7753,7 @@ function renderAuditPage() {
   el.innerHTML = auditLog.map(e=>{
     const bg = iconBg[e.icon]||'var(--soft)';
     return `<div class="audit-entry">
-      <div class="audit-icon" style="background:${bg}">${e.icon}</div>
+      <div class="audit-icon" style="background:${bg}">${uiIcon(e.icon, 14)}</div>
       <div class="audit-body">
         <div class="audit-action">${e.action}</div>
         <div class="audit-detail">${e.detail}</div>
@@ -7775,7 +7791,7 @@ function renderTeamPage() {
   if (teamFilter === 'paused' || teamFilter === 'off') members = members.filter(m => memberStatus(m).key === teamFilter);
   if (teamFilter === 'waiting') members = members.filter(m => (W.get(m.id) || { waiting: [] }).waiting.length).sort((a, b) => W.get(b.id).waiting.length - W.get(a.id).waiting.length);
   el.innerHTML = `<div class="tf-chips"><button class="nz-tab${teamFilter === 'all' ? ' active' : ''}" onclick="setTeamFilter('all')">Everyone<span class="nz-n">${teamMembers.length}</span></button><button class="nz-tab${teamFilter === 'waiting' ? ' active' : ''}" onclick="setTeamFilter('waiting')">Haven't made all their calls<span class="nz-n">${nWaiting}</span></button>${['paused', 'off'].map(k => { const n = teamMembers.filter(m => memberStatus(m).key === k).length; return n ? `<button class="nz-tab${teamFilter === k ? ' active' : ''}" onclick="setTeamFilter('${k}')">${k === 'off' ? 'Switched off' : 'Paused'}<span class="nz-n">${n}</span></button>` : ''; }).join('')}</div>`
-    + (teamFilter === 'waiting' && !members.length ? '<div class="card nz-empty" style="padding:28px">Everyone is up to date with their calls. 🎉</div>' : '')
+    + (teamFilter === 'waiting' && !members.length ? '<div class="card nz-empty" style="padding:28px">Everyone is up to date with their calls.</div>' : '')
     + `<div class="tm-grid">` +
     members.map(m=>{
       const col = avColor(m.name);
@@ -7819,7 +7835,6 @@ function renderTeamPage() {
           </div>
           <div style="display:flex;gap:6px">
             <button class="btn btn-outline" style="padding:4px 10px;font-size:11px" onclick="event.stopPropagation();openAssignVisitorModal('${m.id}')">Assign</button>
-            <button class="tm-del" onclick="event.stopPropagation();deleteTeamMember('${m.id}')" title="Remove"><svg width="12" height="12" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2h3v1.5M4.5 5.5v4M8.5 5.5v4M3 3.5l.5 7h6l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>
           </div>
         </div>
       </div>`;
@@ -7965,9 +7980,14 @@ function renderPastorPage() {
 }
 
 // ── TOAST ──
+const UI_ICONS = {"check": "<path d=\"M20 6 9 17l-5-5\" />", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\" /> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\" />", "key-round": "<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />", "x": "<path d=\"M18 6 6 18\" /> <path d=\"m6 6 12 12\" />", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\" />", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\" />", "shield": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" />", "user": "<path d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\" /> <circle cx=\"12\" cy=\"7\" r=\"4\" />", "church": "<path d=\"M10 9h4\" /> <path d=\"M12 7v5\" /> <path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /> <path d=\"m18 9 3.52 2.147a1 1 0 0 1 .48.854V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6.999a1 1 0 0 1 .48-.854L6 9\" /> <path d=\"M6 21V7a1 1 0 0 1 .376-.782l5-3.999a1 1 0 0 1 1.249.001l5 4A1 1 0 0 1 18 7v14\" />", "bell": "<path d=\"M10.268 21a2 2 0 0 0 3.464 0\" /> <path d=\"M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\" />"};
+function icon(name, size) { size = size || 16; const d = UI_ICONS[name]; return d ? `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>` : ''; }
+// older records and calls pass a symbol; draw the matching icon instead (letters like "U+" stay as text)
+const UI_SYMBOL = { '✓': 'check', '!': 'circle-alert', '⚠': 'circle-alert', '🔑': 'key-round', '💡': 'lightbulb', '🎉': 'check', '✕': 'x', '📞': 'phone', '💬': 'message-square' };
+function uiIcon(ch, size) { const n = UI_SYMBOL[ch]; if (n) return icon(n, size); return String(ch == null ? '' : ch).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function showToast(icon,title,sub) {
   const t=document.getElementById('toast');
-  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastIcon').innerHTML=uiIcon(icon, 16);
   document.getElementById('toastTitle').textContent=title;
   document.getElementById('toastSub').textContent=sub;
   t.classList.add('show');
