@@ -1407,7 +1407,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none;box-s
 .page-actions{display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end}
 .page-actions .btn{white-space:nowrap}
 @media (max-width:760px){.page-head{flex-direction:column;align-items:stretch}.page-actions{display:grid;grid-template-columns:1fr 1fr}.page-actions .btn{white-space:normal;min-height:var(--touch-h)}}
-@media (max-width:760px){#recDateFilter{min-width:0;width:100%}}
+@media (max-width:760px){.filter-bar>.rec-date{flex:1 1 100%;margin-left:0!important}#recDateFilter{min-width:0;flex:1;width:auto}#recDateFilter+button,#recDateFilter{font-size:16px}}
+#recDateFilter{flex:1}
 </style>
 </head>
 <body>
@@ -1719,8 +1720,8 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:none;box-s
       <button class="f-btn" onclick="filterRec('social',this)">Social Media</button>
       <button class="f-btn" id="uncontactedFilterBtn" style="color:#DC2626;border-color:#FECACA" onclick="filterRec('uncontacted',this)">Uncontacted First Timers</button>
       <button class="f-btn" id="atRiskFilterBtn" style="color:#DC2626;border-color:#FECACA" onclick="filterRec('atrisk',this)">At-Risk Visitors</button>
-      <div style="display:flex;align-items:center;gap:6px;margin-left:4px">
-        <label style="font-size:11px;font-weight:600;color:var(--mid)">Date</label>
+      <div class="rec-date" style="display:flex;align-items:center;gap:6px;margin-left:4px">
+        <label style="font-size:11px;font-weight:600;color:var(--mid);flex-shrink:0">Date</label>
         <input type="date" id="recDateFilter" class="df-select" style="padding:0 10px;font-size:12px;font-family:'DM Sans',sans-serif;min-width:150px" onchange="filterRec(currentFilter,null)">
         <button class="f-btn" id="clearDateBtn" onclick="document.getElementById('recDateFilter').value='';filterRec(currentFilter,null)" style="padding:6px 10px;font-size:11px;display:none">✕ Clear date</button>
       </div>
