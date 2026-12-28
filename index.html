@@ -2335,7 +2335,7 @@ textarea{resize:vertical;min-height:80px}
         <button class="btn btn-gold" style="margin-top:10px;font-size:12px;padding:7px 16px" onclick="saveEmailJSConfig()">Save Email Config</button>
       </div>
       <div class="dash-seg" id="reminderModeSeg" style="margin-bottom:12px">
-        <button class="dash-seg-btn" data-mode="today" onclick="setReminderMode('today')">Today's new assignments</button>
+        <button class="dash-seg-btn" data-mode="today" onclick="setReminderMode('today')">This week's new assignments</button>
         <button class="dash-seg-btn" data-mode="all" onclick="setReminderMode('all')">All uncontacted</button>
       </div>
       <!-- Per-member list -->
@@ -4538,17 +4538,23 @@ function waNumber(phone) {
 }
 const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
 function buildTodayReminderData() {
+  // this week = from Sunday (the week's first service) up to today, Lagos time
   const today = lagosToday();
+  const d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  const weekStart = d.toISOString().slice(0, 10);
   const contactedIds = contactedSinceLatestVisit();
   return teamMembers.map(m => {
-    const list = visitors.filter(v => (v.assignedMemberIds || []).includes(m.id) && v.assignedAt && v.assignedAt[m.id] &&
-      new Date(v.assignedAt[m.id]).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' }) === today && !contactedIds.has(v.id));
+    const list = visitors.filter(v => {
+      if (!(v.assignedMemberIds || []).includes(m.id) || !v.assignedAt || !v.assignedAt[m.id] || contactedIds.has(v.id)) return false;
+      const day = new Date(v.assignedAt[m.id]).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+      return day >= weekStart && day <= today;
+    });
     return { m, assigned: list.length, uncontacted: list };
   }).filter(r => r.uncontacted.length);
 }
 function buildTodayMessage(m, list) {
   const lines = list.map((v, i) => `${i + 1}. ${v.firstName} ${v.lastName} (${v.visitType === 'second' ? 'Second Timer' : 'First Timer'}) — ${v.phone}`).join('\n');
-  return `Good evening ${m.name.split(' ')[0]}! 🙏\n\nYou've been assigned *${list.length} new visitor${list.length > 1 ? 's' : ''}* on ConnectTrack today:\n\n${lines}\n\nPlease reach out within 48 hours and log each call or text in ConnectTrack:\n${location.origin}\n\nThank you for serving! — Petra Connect Team`;
+  return `Good evening ${m.name.split(' ')[0]}! 🙏\n\nYou've been assigned *${list.length} new visitor${list.length > 1 ? 's' : ''}* on ConnectTrack this week:\n\n${lines}\n\nPlease reach out within 48 hours and log each call or text in ConnectTrack:\n${location.origin}\n\nThank you for serving! — Petra Connect Team`;
 }
 
 // ── WHAT'S NEW (Connect Head + Admin, once per release) ──
@@ -7410,7 +7416,7 @@ function renderReminderList() {
 
   if (!data.length) {
     el.innerHTML = reminderMode === 'today'
-      ? '<div style="text-align:center;padding:24px;font-size:13px;color:var(--mid)">No new assignments today yet.</div>'
+      ? '<div style="text-align:center;padding:24px;font-size:13px;color:var(--mid)">No new assignments waiting this week.</div>'
       : '<div style="text-align:center;padding:24px;font-size:13px;color:var(--success);font-weight:600">All visitors have been contacted! No reminders needed.</div>';
     return;
   }
@@ -7425,7 +7431,7 @@ function renderReminderList() {
       <div class="reminder-member-av" style="background:${col}22;color:${col}">${ini}</div>
       <div class="reminder-member-info">
         <div class="reminder-member-name">${m.name}</div>
-        <div class="reminder-member-count">${reminderMode === 'today' ? `${uncontacted.length} new today` : `${uncontacted.length} uncontacted of ${assigned} assigned visitors`}</div>
+        <div class="reminder-member-count">${reminderMode === 'today' ? `${uncontacted.length} new this week, not contacted yet` : `${uncontacted.length} uncontacted of ${assigned} assigned visitors`}</div>
       </div>
       <div style="display:flex;gap:6px;flex-shrink:0">
         ${waUrl
